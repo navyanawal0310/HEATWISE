@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { NavLink, Link } from "react-router-dom";
 import { Menu, Play, X } from "lucide-react";
-import { useHealth } from "@/api/hooks";
+import { useHealth, useWards } from "@/api/hooks";
 
 export const NAV_MODULES = [
   { path: "/command-centre", label: "Command Centre", short: "Command Centre", side: "left" as const, code: "01" },
@@ -37,18 +37,29 @@ export function AppShell({
   onStartDemo: () => void;
 }) {
   const { data: health, isError } = useHealth();
+  const { data: staticWards } = useWards();
   const [menuOpen, setMenuOpen] = useState(false);
 
-  const statusColor = isError
-    ? "bg-[#DC2626]"
-    : health?.data_ready
-      ? "bg-[#4E8A63]"
-      : "bg-[#D9A05B]";
-  const statusText = isError
-    ? "Offline"
-    : health?.data_ready
-      ? "Data live"
-      : "Connecting";
+  const mapsReady = (staticWards?.length ?? 0) > 0;
+  const statusColor = health?.data_ready
+    ? "bg-[#4E8A63]"
+    : mapsReady
+      ? "bg-[#D9A05B]"
+      : isError
+        ? "bg-[#DC2626]"
+        : "bg-[#D9A05B]";
+  const statusText = health?.data_ready
+    ? "Optimizer live"
+    : mapsReady
+      ? "Maps cached"
+      : isError
+        ? "Optimizer offline"
+        : "Connecting";
+  const statusTitle = health?.data_ready
+    ? "Static map datasets loaded and live budget optimizer connected."
+    : mapsReady
+      ? "Static map datasets are available offline. Budget optimizer backend is currently waking or offline."
+      : "Checking live budget optimizer availability.";
 
   return (
     <div className="min-h-screen flex flex-col bg-[#030711] text-[#F1F5F9]">
@@ -95,7 +106,7 @@ export function AppShell({
             </button>
             <div
               className="flex items-center gap-2 text-[12px] font-sans text-[#CBD5E1]/85 px-2.5 py-1"
-              title="Backend API connection status"
+              title={statusTitle}
             >
               <span className={`w-1.5 h-1.5 rounded-full ${statusColor}`} />
               <span className="hidden md:inline">{statusText}</span>

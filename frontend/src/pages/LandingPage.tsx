@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { ArrowRight, ArrowUpRight, RotateCcw, SkipForward } from "lucide-react";
-import { useMetadata, useValidation, useWardGeoJSON } from "@/api/hooks";
+import { useMetadata, useValidation, useWardGeoJSON3D } from "@/api/hooks";
 import type { LayerKey } from "@/types/api";
 import { buildLinearGradient } from "@/utils/colors";
 import {
@@ -110,7 +110,7 @@ function HeatwiseMark() {
 
 export default function LandingPage({ onStartDemo }: { onStartDemo: () => void }) {
   const navigate = useNavigate();
-  const { data: geojson, isLoading, error, refetch } = useWardGeoJSON(0.00045);
+  const { data: geojson, isLoading, error, refetch } = useWardGeoJSON3D();
   const { data: meta } = useMetadata();
   const { data: validation } = useValidation();
 
@@ -170,6 +170,12 @@ export default function LandingPage({ onStartDemo }: { onStartDemo: () => void }
             >
               Evidence
             </Link>
+            <Link
+              to="/visual-demo"
+              className="hidden sm:inline text-[#CBD5E1]/80 hover:text-[#54D6F5] transition-colors"
+            >
+              Visual Demo
+            </Link>
             <button
               type="button"
               onClick={onStartDemo}
@@ -221,6 +227,12 @@ export default function LandingPage({ onStartDemo }: { onStartDemo: () => void }
                 >
                   How it works
                 </button>
+                <Link
+                  to="/visual-demo"
+                  className="px-4 py-2.5 text-[14px] text-[#CBD5E1] hover:text-[#54D6F5] transition-colors"
+                >
+                  Visual Demo
+                </Link>
               </div>
 
               <p className="text-[12px] text-[#94A3B8] pt-2">

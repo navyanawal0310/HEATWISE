@@ -260,7 +260,12 @@ export default function InterventionLabPage() {
     return Number.isInteger(w) && w >= 1 && w <= 225 ? w : 153;
   })();
 
-  const [activeKey, setActiveKey] = useState<string>("cool_roofs");
+  const initialIntervention = (() => {
+    const iv = params.get("intervention");
+    return iv && DEF_BY_KEY.has(iv) ? iv : "cool_roofs";
+  })();
+
+  const [activeKey, setActiveKey] = useState<string>(initialIntervention);
   const [selectedWardId, setSelectedWardId] = useState<number>(initialWard);
   const [mapResetKey, setMapResetKey] = useState<number>(0);
 
@@ -268,8 +273,9 @@ export default function InterventionLabPage() {
   const [infoOpen, setInfoOpen] = useState<boolean>(false);
   const [filtersOpen, setFiltersOpen] = useState<boolean>(false);
   const [locationsOpen, setLocationsOpen] = useState<boolean>(false);
+  const [configOpen, setConfigOpen] = useState<boolean>(false);
   const [planOpen, setPlanOpen] = useState<boolean>(false);
-  const [checksOpen, setChecksOpen] = useState<boolean>(false);
+  const [checksOpen, setChecksOpen] = useState<boolean>(true);
   const [assumptionsOpen, setAssumptionsOpen] = useState<boolean>(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
@@ -295,6 +301,10 @@ export default function InterventionLabPage() {
     if (Number.isInteger(w) && w >= 1 && w <= 225) {
       setSelectedWardId(w);
     }
+    const iv = params.get("intervention");
+    if (iv && DEF_BY_KEY.has(iv)) {
+      setActiveKey(iv);
+    }
   }, [params]);
 
   useEffect(() => {
@@ -311,6 +321,7 @@ export default function InterventionLabPage() {
       if (e.key === "Escape") {
         setFiltersOpen(false);
         setInfoOpen(false);
+        setConfigOpen(false);
         setPlanOpen(false);
       }
     };
@@ -911,154 +922,255 @@ export default function InterventionLabPage() {
           </div>
         </section>
 
-        {/* ---------------- RIGHT INSPECTOR: Compact contextual configuration ---------------- */}
+        {/* ---------------- RIGHT PANEL: Location assessment (configuration moved to drawer) ---------------- */}
         <aside
-          aria-label="Project configuration inspector"
+          aria-label="Location assessment"
           className="bg-[#040A15] p-5 flex flex-col gap-5 overflow-y-auto border-t lg:border-t-0 border-slate-800/80"
         >
           {!selectedRecord ? (
             <div className="text-[13px] text-[#94A3B8] py-8">
-              Select a ward on the map or search to configure a proposal.
+              Select a ward on the map or search to assess suitability.
             </div>
           ) : (
             <>
-              {/* Ward heading */}
               <div>
                 <div className="text-[12px] text-[#94A3B8]">
-                  Ward {selectedRecord.ward_id} · Rank #{selectedRecord.priority_rank}
+                  Ward {selectedRecord.ward_id} · Citywide rank #{selectedRecord.priority_rank}
                 </div>
                 <h2 className="font-display text-[22px] font-medium text-[#F1F5F9] leading-tight mt-0.5">
                   {selectedRecord.ward_name}
                 </h2>
               </div>
 
-              {/* Dual core metrics */}
-              <div className="grid grid-cols-2 gap-4 py-3 border-t border-b border-slate-800/80">
+              <div className="grid grid-cols-2 gap-4 py-3 border-t border-b border-slate-800/80 tabular-nums">
                 <div>
-                  <div className="text-[12px] text-[#94A3B8]">Suitability</div>
-                  <div className="font-mono text-[20px] text-[#7DA88A] tabular mt-0.5">
+                  <div className="text-[12px] text-[#94A3B8]">Intervention suitability</div>
+                  <div className="font-display text-[22px] font-medium text-[#7DA88A] mt-0.5">
                     {Number.isFinite(selectedRecord.suitability_score)
                       ? selectedRecord.suitability_score.toFixed(1)
                       : "No data"}
-                    <span className="text-[12px] text-[#94A3B8]"> / 100</span>
+                    <span className="text-[12px] text-[#94A3B8] font-normal"> / 100</span>
                   </div>
                 </div>
                 <div>
-                  <div className="text-[12px] text-[#94A3B8]">Overall priority</div>
-                  <div className="font-mono text-[20px] text-[#F1F5F9] tabular mt-0.5">
+                  <div className="text-[12px] text-[#94A3B8]">Overall ward priority</div>
+                  <div className="font-display text-[22px] font-medium text-[#F1F5F9] mt-0.5">
                     {Number.isFinite(selectedRecord.priority_score)
                       ? selectedRecord.priority_score.toFixed(1)
                       : "No data"}
-                    <span className="text-[12px] text-[#94A3B8]"> / 100</span>
+                    <span className="text-[12px] text-[#94A3B8] font-normal"> / 100</span>
                   </div>
                 </div>
               </div>
 
-              {/* Single plain-language suitability explanation */}
               <p className="text-[13px] text-[#CBD5E1] leading-relaxed">
                 {selectedRecord.rationale}
               </p>
 
-              {/* Compact numerical configuration form (no slider) */}
-              <div className="flex flex-col gap-3.5 pt-2 border-t border-slate-800/80">
-                <div className="flex items-baseline justify-between text-[12px]">
-                  <span className="text-[#94A3B8]">Estimated capacity proxy</span>
-                  <span className="font-mono text-[#CBD5E1] tabular">
+              <div className="border-t border-slate-800/80 pt-4 flex flex-col gap-2.5 text-[13px]">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="text-[#94A3B8]">Estimated planning capacity</span>
+                  <span className="text-[#F1F5F9] font-medium tabular-nums">
                     {maxCapacity > 0
                       ? `${maxCapacity.toLocaleString("en-IN")} ${activeDef.unitShort}`
                       : "Zero capacity"}
                   </span>
                 </div>
-
                 {alreadyShortlistedQty > 0 && (
-                  <div className="flex items-baseline justify-between text-[12px]">
-                    <span className="text-[#94A3B8]">Already in plan</span>
-                    <span className="font-mono text-[#54D6F5] tabular">
-                      {alreadyShortlistedQty.toLocaleString("en-IN")} {activeDef.unitShort} · {remainingCapacity.toLocaleString("en-IN")} left
+                  <div className="flex items-baseline justify-between gap-2 text-[12px]">
+                    <span className="text-[#94A3B8]">Remaining unallocated</span>
+                    <span className="text-[#54D6F5] tabular-nums">
+                      {remainingCapacity.toLocaleString("en-IN")} {activeDef.unitShort}
                     </span>
                   </div>
                 )}
+                <p className="text-[12px] text-[#94A3B8] leading-snug">
+                  Unverified planning proxy — confirm capacity on site before procurement.
+                </p>
+              </div>
 
-                <div>
-                  <label htmlFor="cfg-qty" className="block text-[12px] text-[#CBD5E1] mb-1">
-                    Proposed quantity ({activeDef.unitLabel})
-                  </label>
-                  <input
-                    id="cfg-qty"
-                    type="number"
-                    disabled={remainingCapacity <= 0}
-                    min={activeDef.isInteger ? 1 : remainingCapacity < 0.1 && remainingCapacity > 0 ? 0.01 : 0.1}
-                    max={remainingCapacity}
-                    step={activeDef.isInteger ? 1 : remainingCapacity < 0.1 && remainingCapacity > 0 ? 0.01 : 0.1}
-                    value={qtyStr}
-                    onChange={(e) => {
-                      setQtyStr(e.target.value);
-                      setFormMsg(null);
-                    }}
-                    className="w-full bg-[#07152B] border border-slate-700/80 focus:border-[#54D6F5] disabled:opacity-45 px-3 py-1.5 font-mono text-[14px] text-[#F1F5F9] outline-none"
-                  />
-                  <div className="text-[11px] text-[#94A3B8] mt-1">
-                    Unverified proxy — confirm capacity on site.
-                  </div>
-                </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setFormMsg(null);
+                  setConfigOpen(true);
+                }}
+                className="w-full py-2.5 text-[14px] font-medium bg-[#54D6F5]/14 border border-[#54D6F5]/70 text-[#F1F5F9] hover:bg-[#54D6F5]/24 transition-colors"
+              >
+                Configure project
+              </button>
 
-                <div>
-                  <label htmlFor="cfg-cost" className="block text-[12px] text-[#CBD5E1] mb-1">
-                    Indicative unit cost (₹ lakh /{" "}
-                    {activeDef.unitShort === "facilities"
-                      ? "facility"
-                      : activeDef.unitShort === "trees"
-                        ? "tree"
-                        : activeDef.unitShort}
-                    )
-                  </label>
-                  <input
-                    id="cfg-cost"
-                    type="number"
-                    min={0.01}
-                    step={activeDef.defaultCostLakh < 1 ? 0.01 : 1}
-                    value={unitCostStr}
-                    onChange={(e) => {
-                      setUnitCostStr(e.target.value);
-                      setFormMsg(null);
-                    }}
-                    className="w-full bg-[#07152B] border border-slate-700/80 focus:border-[#54D6F5] px-3 py-1.5 font-mono text-[14px] text-[#F1F5F9] outline-none"
-                  />
-                  <div className="text-[11px] text-[#94A3B8] mt-1">
-                    Illustrative estimate — not a tender rate.
-                  </div>
-                </div>
+              {formMsg && (
+                <p
+                  role="status"
+                  className={`text-[12px] ${
+                    formMsg.kind === "ok" ? "text-[#7DA88A]" : "text-[#E28A78]"
+                  }`}
+                >
+                  {formMsg.text}
+                </p>
+              )}
 
-                <div className="flex items-baseline justify-between pt-2 border-t border-slate-800/70">
-                  <span className="text-[13px] text-[#CBD5E1]">Preliminary expenditure</span>
-                  <span className="font-mono text-[18px] text-[#F1F5F9] tabular">
-                    ₹{preliminaryLakh.toFixed(2)} L
-                  </span>
-                </div>
-
+              <div className="border-t border-slate-800/80 pt-3 mt-auto">
                 <button
                   type="button"
-                  onClick={handleAddToPlan}
-                  disabled={remainingCapacity <= 0 || !qtyValid || !costValid}
-                  className="w-full py-2.5 text-[13px] font-medium bg-[#54D6F5]/14 border border-[#54D6F5]/65 text-[#F1F5F9] hover:bg-[#54D6F5]/24 disabled:opacity-40 transition-colors"
+                  aria-expanded={assumptionsOpen}
+                  onClick={() => setAssumptionsOpen((o) => !o)}
+                  className="w-full flex items-center justify-between text-[13px] font-medium text-[#CBD5E1] hover:text-[#F1F5F9]"
                 >
-                  {remainingCapacity <= 0 ? "Capacity allocated" : "Add to plan"}
+                  <span>Assumptions &amp; evidence</span>
+                  {assumptionsOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </button>
 
-                {formMsg && (
-                  <p
-                    role="status"
-                    className={`text-[12px] ${
-                      formMsg.kind === "ok" ? "text-[#7DA88A]" : "text-[#E28A78]"
-                    }`}
-                  >
-                    {formMsg.text}
-                  </p>
+                {assumptionsOpen && (
+                  <div className="mt-2.5 flex flex-col gap-2 text-[12px] text-[#94A3B8] leading-relaxed">
+                    <p>Suitability reflects contextual fit, not demonstrated temperature reduction.</p>
+                    <p>
+                      Evidence: <span className="text-[#CBD5E1]">{selectedRecord.evidence_quality}</span> · Uncertainty:{" "}
+                      <span className="text-[#CBD5E1]">{selectedRecord.uncertainty_level}</span>.
+                    </p>
+                    <Link
+                      to={`/ward-explorer?ward=${selectedRecord.ward_id}`}
+                      className="inline-flex items-center gap-1 text-[#54D6F5] hover:underline"
+                    >
+                      Open full ward profile <ArrowUpRight className="w-3 h-3" />
+                    </Link>
+                    <Link
+                      to="/scientific-evidence"
+                      className="inline-flex items-center gap-1 text-[#CBD5E1] hover:text-[#54D6F5]"
+                    >
+                      View methodology &amp; sources <ArrowUpRight className="w-3 h-3" />
+                    </Link>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+        </aside>
+      </div>
+
+      {/* ---------------- RIGHT-SIDE DRAWER: Dedicated Project Configuration ---------------- */}
+      {configOpen && selectedRecord && (
+        <div
+          className="fixed inset-0 z-[70] flex justify-end bg-black/55"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Configure project proposal"
+          onClick={() => setConfigOpen(false)}
+        >
+          <div
+            className="w-full max-w-[420px] h-full bg-[#07152B] border-l border-slate-700/80 flex flex-col shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 h-14 shrink-0 border-b border-slate-800 flex items-center justify-between">
+              <div className="min-w-0">
+                <h2 className="font-display text-[17px] font-medium text-[#F1F5F9] truncate">
+                  Configure {activeDef.label.toLowerCase()}
+                </h2>
+                <div className="text-[12px] text-[#94A3B8] truncate">
+                  {selectedRecord.ward_name} · Ward {selectedRecord.ward_id}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setConfigOpen(false)}
+                aria-label="Close configuration drawer"
+                className="p-1 text-[#94A3B8] hover:text-[#F1F5F9]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-5 py-5 flex flex-col gap-5">
+              <div className="flex flex-col gap-1.5 text-[13px] pb-3 border-b border-slate-800/80">
+                <div className="flex justify-between">
+                  <span className="text-[#94A3B8]">Estimated capacity proxy</span>
+                  <span className="text-[#F1F5F9] tabular-nums">
+                    {maxCapacity > 0
+                      ? `${maxCapacity.toLocaleString("en-IN")} ${activeDef.unitShort}`
+                      : "Zero capacity"}
+                  </span>
+                </div>
+                {alreadyShortlistedQty > 0 && (
+                  <div className="flex justify-between text-[12px]">
+                    <span className="text-[#94A3B8]">Already shortlisted</span>
+                    <span className="text-[#54D6F5] tabular-nums">
+                      {alreadyShortlistedQty.toLocaleString("en-IN")} · {remainingCapacity.toLocaleString("en-IN")} {activeDef.unitShort} left
+                    </span>
+                  </div>
                 )}
               </div>
 
-              {/* Collapsed Implementation requirements */}
-              <div className="border-t border-slate-800/80 pt-3">
+              <div>
+                <label htmlFor="cfg-qty" className="block text-[13px] text-[#CBD5E1] mb-1.5">
+                  Proposed quantity ({activeDef.unitLabel})
+                </label>
+                <input
+                  id="cfg-qty"
+                  type="number"
+                  disabled={remainingCapacity <= 0}
+                  min={activeDef.isInteger ? 1 : 0.01}
+                  max={remainingCapacity > 0 ? remainingCapacity : undefined}
+                  step={activeDef.isInteger ? 1 : "any"}
+                  value={qtyStr}
+                  onChange={(e) => {
+                    setQtyStr(e.target.value);
+                    setFormMsg(null);
+                  }}
+                  className="w-full bg-[#030711] border border-slate-700/80 focus:border-[#54D6F5] disabled:opacity-45 px-3 py-2 text-[15px] text-[#F1F5F9] tabular-nums outline-none"
+                />
+                <p className={`text-[11px] mt-1 ${qtyStr !== "" && !qtyValid ? "text-[#E28A78]" : "text-[#94A3B8]"}`}>
+                  {remainingCapacity <= 0
+                    ? "Full estimated planning capacity is already allocated."
+                    : qtyStr !== "" && (!Number.isFinite(parsedQty) || parsedQty <= 0)
+                      ? "Enter a quantity greater than zero."
+                      : qtyStr !== "" && activeDef.isInteger && !Number.isInteger(parsedQty)
+                        ? `Quantity must be a whole number of ${activeDef.unitShort}.`
+                        : qtyStr !== "" && parsedQty > remainingCapacity + 1e-9
+                          ? `Exceeds remaining capacity (${remainingCapacity.toLocaleString("en-IN")} ${activeDef.unitShort}).`
+                          : activeDef.isInteger
+                            ? "Enter a whole number within remaining estimated capacity."
+                            : "Decimal values supported (up to remaining estimated capacity)."}
+                </p>
+              </div>
+
+              <div>
+                <label htmlFor="cfg-cost" className="block text-[13px] text-[#CBD5E1] mb-1.5">
+                  Indicative unit cost (₹ lakh /{" "}
+                  {activeDef.unitShort === "facilities"
+                    ? "facility"
+                    : activeDef.unitShort === "trees"
+                      ? "tree"
+                      : activeDef.unitShort}
+                  )
+                </label>
+                <input
+                  id="cfg-cost"
+                  type="number"
+                  min={0.01}
+                  step="any"
+                  value={unitCostStr}
+                  onChange={(e) => {
+                    setUnitCostStr(e.target.value);
+                    setFormMsg(null);
+                  }}
+                  className="w-full bg-[#030711] border border-slate-700/80 focus:border-[#54D6F5] px-3 py-2 text-[15px] text-[#F1F5F9] tabular-nums outline-none"
+                />
+                <p className={`text-[11px] mt-1 ${unitCostStr !== "" && !costValid ? "text-[#E28A78]" : "text-[#94A3B8]"}`}>
+                  {unitCostStr !== "" && !costValid
+                    ? "Unit cost must be greater than zero."
+                    : "Illustrative planning estimate — not a verified tender rate."}
+                </p>
+              </div>
+
+              <div className="flex items-baseline justify-between py-3 border-t border-b border-slate-800/80">
+                <span className="text-[13px] text-[#CBD5E1]">Estimated expenditure</span>
+                <span className="font-display text-[22px] font-medium text-[#F1F5F9] tabular-nums">
+                  ₹{preliminaryLakh.toFixed(2)} lakh
+                </span>
+              </div>
+
+              <div>
                 <button
                   type="button"
                   aria-expanded={checksOpen}
@@ -1068,7 +1180,6 @@ export default function InterventionLabPage() {
                   <span>Implementation requirements</span>
                   {checksOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </button>
-
                 {checksOpen && (
                   <ul className="mt-2.5 flex flex-col gap-1.5">
                     {activeDef.checklist.map((step) => {
@@ -1091,52 +1202,47 @@ export default function InterventionLabPage() {
                       );
                     })}
                     <li className="text-[11px] text-[#94A3B8] pt-1">
-                      Preliminary checks only — not formal approvals.
+                      Preliminary site checks only — not formal approvals.
                     </li>
                   </ul>
                 )}
               </div>
 
-              {/* Collapsed Assumptions & evidence */}
-              <div className="border-t border-slate-800/80 pt-3 pb-2">
-                <button
-                  type="button"
-                  aria-expanded={assumptionsOpen}
-                  onClick={() => setAssumptionsOpen((o) => !o)}
-                  className="w-full flex items-center justify-between text-[13px] font-medium text-[#CBD5E1] hover:text-[#F1F5F9]"
+              {formMsg && (
+                <p
+                  role="status"
+                  className={`text-[12px] ${
+                    formMsg.kind === "ok" ? "text-[#7DA88A]" : "text-[#E28A78]"
+                  }`}
                 >
-                  <span>Assumptions &amp; evidence</span>
-                  {assumptionsOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                </button>
+                  {formMsg.text}
+                </p>
+              )}
+            </div>
 
-                {assumptionsOpen && (
-                  <div className="mt-2.5 flex flex-col gap-2 text-[12px] text-[#94A3B8] leading-relaxed">
-                    <p>
-                      Suitability indicates contextual fit — not demonstrated temperature reduction.
-                    </p>
-                    <p>
-                      Evidence strength: <span className="text-[#CBD5E1]">{selectedRecord.evidence_quality}</span> · Uncertainty:{" "}
-                      <span className="text-[#CBD5E1]">{selectedRecord.uncertainty_level}</span>.
-                    </p>
-                    <Link
-                      to={`/ward-explorer?ward=${selectedRecord.ward_id}`}
-                      className="inline-flex items-center gap-1 text-[#54D6F5] hover:underline"
-                    >
-                      Open full ward profile <ArrowUpRight className="w-3 h-3" />
-                    </Link>
-                    <Link
-                      to="/scientific-evidence"
-                      className="inline-flex items-center gap-1 text-[#CBD5E1] hover:text-[#54D6F5]"
-                    >
-                      View methodology &amp; sources <ArrowUpRight className="w-3 h-3" />
-                    </Link>
-                  </div>
-                )}
-              </div>
-            </>
-          )}
-        </aside>
-      </div>
+            <div className="shrink-0 px-5 py-4 border-t border-slate-800 bg-[#050E1E] flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={handleAddToPlan}
+                disabled={remainingCapacity <= 0 || !qtyValid || !costValid}
+                className="w-full py-2.5 text-[14px] font-medium bg-[#54D6F5]/16 border border-[#54D6F5]/75 text-[#F1F5F9] hover:bg-[#54D6F5]/26 disabled:opacity-40 transition-colors"
+              >
+                {remainingCapacity <= 0 ? "Capacity allocated" : "Add to plan"}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setConfigOpen(false);
+                  setPlanOpen(true);
+                }}
+                className="text-[12px] text-[#CBD5E1] hover:text-[#54D6F5] py-1"
+              >
+                View shortlisted projects ({shortlist.length})
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ---------------- RIGHT-SIDE DRAWER: Proposed intervention plan ---------------- */}
       {planOpen && (
@@ -1196,9 +1302,9 @@ export default function InterventionLabPage() {
                           <input
                             type="number"
                             aria-label={`Quantity for ${item.ward_name}`}
-                            min={item.is_integer ? 1 : item.capacity_proxy < 0.1 ? 0.01 : 0.1}
+                            min={item.is_integer ? 1 : 0.01}
                             max={item.capacity_proxy}
-                            step={item.is_integer ? 1 : item.capacity_proxy < 0.1 ? 0.01 : 0.1}
+                            step={item.is_integer ? 1 : "any"}
                             value={item.quantity}
                             onChange={(e) => updateShortlistQty(item.id, Number(e.target.value))}
                             className="w-20 bg-[#030711] border border-slate-700 px-2 py-1 text-right font-mono text-[#F1F5F9]"

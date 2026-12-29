@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
+  ArrowUpDown,
   ArrowUpRight,
   ChevronDown,
   ChevronUp,
@@ -41,6 +42,50 @@ const LAND_COVER_CLASSES = [
   { key: "dw_prob_water", label: "Water", color: "#3D6E8F" },
   { key: "dw_prob_flooded_vegetation", label: "Flooded vegetation", color: "#4E7A74" },
 ];
+
+const EVIDENCE_RANK: Record<string, number> = {
+  High: 4,
+  Moderate: 3,
+  "Low-Moderate": 2,
+  Low: 1,
+};
+
+function translateIndicatorLabel(key: string): string {
+  const map: Record<string, string> = {
+    LST_C_mean: "Surface temperature (°C)",
+    lst_c_mean: "Surface temperature (°C)",
+    ndvi_primary: "Vegetation index (NDVI)",
+    S2_NDVI: "Sentinel-2 NDVI",
+    NDVI_mean: "Landsat NDVI",
+    built_up_fraction: "GHSL built-up fraction",
+    dw_prob_built: "Dynamic World built probability",
+    dw_prob_trees: "Dynamic World tree probability",
+    dw_prob_grass: "Dynamic World grass probability",
+    dw_prob_bare: "Dynamic World bare ground probability",
+    population_density: "Residential density (residents/km²)",
+    estimated_population: "Estimated residents",
+    area_km2: "Ward area (km²)",
+    hotspot_persistence_pct: "Hotspot persistence (%)",
+    osm_major_road_km: "Major road length (km)",
+    osm_park_area_km2: "Mapped park area (km²)",
+    osm_park_count: "Mapped park count",
+    osm_public_facility_count: "Mapped public facilities",
+  };
+  return map[key] ?? key.replace(/_/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function formatIndicatorValue(key: string, val: unknown): string {
+  if (val == null) return "—";
+  if (typeof val === "number") {
+    if (key.includes("fraction") || key.includes("dw_prob_")) return `${(val * 100).toFixed(1)}%`;
+    if (key.includes("population_density") || key.includes("estimated_population")) return Math.round(val).toLocaleString("en-IN");
+    if (key.toLowerCase().includes("lst")) return `${val.toFixed(2)}°C`;
+    if (key.toLowerCase().includes("ndvi")) return val.toFixed(3);
+    if (Number.isInteger(val)) return val.toLocaleString("en-IN");
+    return val.toFixed(2);
+  }
+  return String(val);
+}
 
 const FLAG_DESCRIPTIONS: Record<string, string> = {
   NONE: "No automated uncertainty flags were triggered. Observation coverage met screening thresholds, though satellite estimates still carry inherent uncertainty.",
@@ -153,6 +198,11 @@ export default function WardExplorerPage() {
   const [mapResetKey, setMapResetKey] = useState<number>(0);
   const [showMethod, setShowMethod] = useState<boolean>(false);
   const [showAllInterventions, setShowAllInterventions] = useState<boolean>(false);
+  const [expandedIvKey, setExpandedIvKey] = useState<string | null>(null);
+  const [ivSort, setIvSort] = useState<{
+    col: "name" | "suitability" | "capacity" | "evidence";
+    dir: "asc" | "desc";
+  }>({ col: "suitability", dir: "desc" });
   const [showTechnical, setShowTechnical] = useState<boolean>(false);
 
   useEffect(() => {
@@ -214,6 +264,19 @@ export default function WardExplorerPage() {
     setCompareOpen(true);
   };
 
+  const sortedInterventions = useMemo(() => {
+    const list = [...(iv?.interventions ?? [])];
+    list.sort((x, y) => {
+      let diff = 0;
+      if (ivSort.col === "name") diff = x.intervention_name.localeCompare(y.intervention_name);
+      else if (ivSort.col === "suitability") diff = x.suitability_score - y.suitability_score;
+      else if (ivSort.col === "capacity") diff = x.capacity_proxy - y.capacity_proxy;
+      else diff = (EVIDENCE_RANK[x.evidence_quality] ?? 0) - (EVIDENCE_RANK[y.evidence_quality] ?? 0);
+      return ivSort.dir === "asc" ? diff : -diff;
+    });
+    return list;
+  }, [iv?.interventions, ivSort]);
+
   if (wErr) {
     return (
       <div className="p-8 max-w-2xl mx-auto">
@@ -223,8 +286,14 @@ export default function WardExplorerPage() {
   }
 
   const a = detail?.attributes ?? {};
-  const interventions = iv?.interventions ?? [];
-  const visibleInterventions = showAllInterventions ? interventions : interventions.slice(0, 3);
+  const visibleInterventions = showAllInterventions ? sortedInterventions : sortedInterventions.slice(0, 3);
+  const toggleIvSort = (col: "name" | "suitability" | "capacity" | "evidence") => {
+    setIvSort((prev) =>
+      prev.col === col
+        ? { col, dir: prev.dir === "desc" ? "asc" : "desc" }
+        : { col, dir: col === "name" ? "asc" : "desc" }
+    );
+  };
   const flagMessages = explainFlags(a.uncertainty_flags);
   const narrative = detail ? buildWardNarrative(a, detail.ward_name) : "";
   const comparisonInsight = buildComparisonInsight(compareEntries.map((e) => e.detail));
@@ -691,15 +760,15 @@ export default function WardExplorerPage() {
             </div>
           </section>
 
-          {/* Recommended interventions */}
-          <section className="border-t border-slate-800/80 pt-8 flex flex-col gap-5">
+          {/* Recommended interventions — compact sortable administrative table */}
+          <section className="border-t border-slate-800/80 pt-7 flex flex-col gap-4">
             <div className="flex flex-wrap items-end justify-between gap-4">
               <div>
                 <h2 className="font-display text-[22px] font-medium text-[#F1F5F9]">
                   What could help this ward?
                 </h2>
                 <p className="text-[13px] text-[#94A3B8] mt-1">
-                  Suitability scores indicate contextual fit based on local land cover and exposure — they do not represent predicted temperature reductions.
+                  Suitability scores indicate contextual fit, not predicted temperature reductions. Estimated capacities are unverified planning proxies.
                 </p>
               </div>
               <Link
@@ -710,54 +779,146 @@ export default function WardExplorerPage() {
               </Link>
             </div>
 
-            <div className="divide-y divide-slate-800/70">
-              {visibleInterventions.map((item) => (
-                <div
-                  key={item.intervention_type}
-                  className="py-5 grid grid-cols-1 md:grid-cols-[1fr_240px] gap-4 items-start"
-                >
-                  <div>
-                    <div className="flex items-baseline gap-3">
-                      <span className="font-mono text-[12px] text-[#94A3B8]">
-                        #{item.ward_intervention_rank}
-                      </span>
-                      <h3 className="font-display text-[18px] font-medium text-[#F1F5F9]">
-                        {item.intervention_name}
-                      </h3>
-                    </div>
-                    <p className="text-[14px] text-[#CBD5E1] leading-relaxed mt-1.5 max-w-3xl">
-                      {item.rationale}
-                    </p>
-                  </div>
+            <div className="overflow-x-auto border-t border-b border-slate-800/80">
+              <table className="w-full text-[13px]">
+                <thead>
+                  <tr className="text-[12px] text-[#94A3B8] border-b border-slate-800/80">
+                    <th className="py-2.5 pr-3 text-left font-normal">
+                      <button
+                        type="button"
+                        onClick={() => toggleIvSort("name")}
+                        className="inline-flex items-center gap-1 hover:text-[#F1F5F9]"
+                      >
+                        Intervention <ArrowUpDown className="w-3 h-3" />
+                      </button>
+                    </th>
+                    <th className="py-2.5 px-3 text-right font-normal">
+                      <button
+                        type="button"
+                        onClick={() => toggleIvSort("suitability")}
+                        className="inline-flex items-center gap-1 hover:text-[#F1F5F9] ml-auto"
+                      >
+                        Suitability <ArrowUpDown className="w-3 h-3" />
+                      </button>
+                    </th>
+                    <th className="py-2.5 px-3 text-right font-normal">
+                      <button
+                        type="button"
+                        onClick={() => toggleIvSort("capacity")}
+                        className="inline-flex items-center gap-1 hover:text-[#F1F5F9] ml-auto"
+                      >
+                        Estimated Capacity <ArrowUpDown className="w-3 h-3" />
+                      </button>
+                    </th>
+                    <th className="py-2.5 px-3 text-left font-normal">
+                      <button
+                        type="button"
+                        onClick={() => toggleIvSort("evidence")}
+                        className="inline-flex items-center gap-1 hover:text-[#F1F5F9]"
+                      >
+                        Evidence <ArrowUpDown className="w-3 h-3" />
+                      </button>
+                    </th>
+                    <th className="py-2.5 pl-3 text-right font-normal">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-800/60 tabular-nums">
+                  {visibleInterventions.flatMap((item) => {
+                    const isExpanded = expandedIvKey === item.intervention_type;
+                    const capText =
+                      item.capacity_proxy >= 50
+                        ? Math.round(item.capacity_proxy).toLocaleString("en-IN")
+                        : item.capacity_proxy.toFixed(1);
+                    const unitText = item.capacity_unit.replace(" (proxy)", "").replace(" proxy", "");
+                    const indicatorEntries = Object.entries(item.supporting_indicators ?? {});
+                    const rows = [
+                      <tr
+                        key={item.intervention_type}
+                        className={`transition-colors ${isExpanded ? "bg-[#07152B]/65" : "hover:bg-slate-800/35"}`}
+                      >
+                        <td className="py-2.5 pr-3">
+                          <button
+                            type="button"
+                            aria-expanded={isExpanded}
+                            onClick={() =>
+                              setExpandedIvKey((cur) =>
+                                cur === item.intervention_type ? null : item.intervention_type
+                              )
+                            }
+                            className="inline-flex items-center gap-2 text-left text-[#F1F5F9] font-medium hover:text-[#54D6F5] transition-colors"
+                          >
+                            {isExpanded ? (
+                              <ChevronUp className="w-3.5 h-3.5 text-[#94A3B8] shrink-0" />
+                            ) : (
+                              <ChevronDown className="w-3.5 h-3.5 text-[#94A3B8] shrink-0" />
+                            )}
+                            <span>{item.intervention_name}</span>
+                          </button>
+                        </td>
+                        <td className="py-2.5 px-3 text-right text-[#54D6F5] font-medium">
+                          {item.suitability_score.toFixed(1)}
+                          <span className="text-[11px] text-[#94A3B8] font-normal"> / 100</span>
+                        </td>
+                        <td className="py-2.5 px-3 text-right text-[#CBD5E1]">
+                          {capText} <span className="text-[#94A3B8] text-[12px]">{unitText}</span>
+                        </td>
+                        <td className="py-2.5 px-3 text-[#CBD5E1]">{item.evidence_quality}</td>
+                        <td className="py-2.5 pl-3 text-right whitespace-nowrap">
+                          <Link
+                            to={`/intervention-lab?ward=${selectedId}&intervention=${encodeURIComponent(item.intervention_type)}`}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 text-[12px] border border-slate-700/80 text-[#CBD5E1] hover:border-[#54D6F5] hover:text-[#F1F5F9] transition-colors"
+                          >
+                            Plan <ArrowUpRight className="w-3 h-3" />
+                          </Link>
+                        </td>
+                      </tr>,
+                    ];
 
-                  <div className="flex flex-row md:flex-col justify-between md:items-end gap-1.5 text-[13px]">
-                    <div className="font-mono text-[15px] text-[#54D6F5] tabular">
-                      {item.suitability_score.toFixed(1)}
-                      <span className="text-[12px] text-[#94A3B8] font-sans"> / 100 fit</span>
-                    </div>
-                    <div className="text-[12px] text-[#CBD5E1]/85 font-mono tabular">
-                      Proxy capacity: {item.capacity_proxy >= 50 ? Math.round(item.capacity_proxy).toLocaleString("en-IN") : item.capacity_proxy.toFixed(1)}{" "}
-                      <span className="font-sans text-[#94A3B8]">
-                        {item.capacity_unit.replace(" (proxy)", "")}
-                      </span>
-                    </div>
-                    <div className="text-[12px] text-[#94A3B8]">
-                      Evidence: {item.evidence_quality}
-                    </div>
-                  </div>
-                </div>
-              ))}
+                    if (isExpanded) {
+                      rows.push(
+                        <tr key={`${item.intervention_type}-detail`} className="bg-[#040A15]">
+                          <td colSpan={5} className="px-4 py-4 border-t border-slate-800/50">
+                            <div className="grid grid-cols-1 lg:grid-cols-[1.3fr_1fr] gap-5 text-[13px]">
+                              <div className="flex flex-col gap-2">
+                                <div className="text-[12px] text-[#94A3B8]">Why this intervention fits</div>
+                                <p className="text-[#CBD5E1] leading-relaxed">{item.rationale}</p>
+                                <p className="text-[12px] text-[#94A3B8] leading-relaxed">
+                                  <span className="text-[#CBD5E1]">Key site considerations:</span> {item.constraints}
+                                </p>
+                              </div>
+                              {indicatorEntries.length > 0 && (
+                                <div className="flex flex-col gap-1.5">
+                                  <div className="text-[12px] text-[#94A3B8]">Supporting ward indicators</div>
+                                  <dl className="divide-y divide-slate-800/60 text-[12px]">
+                                    {indicatorEntries.map(([k, v]) => (
+                                      <div key={k} className="py-1 flex justify-between gap-3">
+                                        <dt className="text-[#94A3B8]">{translateIndicatorLabel(k)}</dt>
+                                        <dd className="text-[#F1F5F9] tabular-nums">{formatIndicatorValue(k, v)}</dd>
+                                      </div>
+                                    ))}
+                                  </dl>
+                                </div>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    }
+                    return rows;
+                  })}
+                </tbody>
+              </table>
             </div>
 
-            {interventions.length > 3 && (
+            {sortedInterventions.length > 3 && (
               <button
                 type="button"
                 onClick={() => setShowAllInterventions((s) => !s)}
                 className="self-start text-[13px] text-[#CBD5E1] hover:text-[#54D6F5] border-b border-slate-700 hover:border-[#54D6F5] pb-0.5 transition-colors"
               >
                 {showAllInterventions
-                  ? "Show top 3 interventions"
-                  : `View all ${interventions.length} interventions`}
+                  ? "Show top 3 recommendations"
+                  : `View all ${sortedInterventions.length} recommendations`}
               </button>
             )}
           </section>

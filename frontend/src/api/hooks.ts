@@ -1,104 +1,130 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiClient } from "./client";
+import { staticData } from "./staticData";
 import type { OptimizeRequest } from "@/types/api";
 
-const STALE_STATIC = 1000 * 60 * 10;
+// Static precomputed datasets are versioned and immutable at runtime.
+const STATIC_CACHE_OPTS = {
+  staleTime: Infinity,
+  gcTime: Infinity,
+  refetchOnMount: false as const,
+  refetchOnWindowFocus: false as const,
+  refetchOnReconnect: false as const,
+  retry: 1,
+};
 
+/** Live optimizer backend availability check (never blocks static maps). */
 export const useHealth = () =>
   useQuery({
     queryKey: ["health"],
     queryFn: ({ signal }) => apiClient.health(signal),
-    refetchInterval: 30000,
-    retry: 1,
+    refetchInterval: 60000,
+    retry: 0,
+    refetchOnWindowFocus: false,
   });
 
 export const useMetadata = () =>
   useQuery({
     queryKey: ["metadata"],
-    queryFn: ({ signal }) => apiClient.metadata(signal),
-    staleTime: STALE_STATIC,
+    queryFn: () => staticData.metadata(),
+    ...STATIC_CACHE_OPTS,
   });
 
 export const useWards = () =>
   useQuery({
     queryKey: ["wards"],
-    queryFn: ({ signal }) => apiClient.wards({ limit: 225 }, signal),
-    staleTime: STALE_STATIC,
+    queryFn: () => staticData.wards(),
+    ...STATIC_CACHE_OPTS,
   });
 
 export const useWardDetail = (wardId: number | null) =>
   useQuery({
     queryKey: ["wardDetail", wardId],
-    queryFn: ({ signal }) => apiClient.wardDetail(wardId!, signal),
+    queryFn: () => staticData.wardDetail(wardId!),
     enabled: wardId != null,
-    staleTime: STALE_STATIC,
+    ...STATIC_CACHE_OPTS,
   });
 
 export const useWardHistory = (wardId: number | null) =>
   useQuery({
     queryKey: ["wardHistory", wardId],
-    queryFn: ({ signal }) => apiClient.wardHistory(wardId!, signal),
+    queryFn: () => staticData.wardHistory(wardId!),
     enabled: wardId != null,
-    staleTime: STALE_STATIC,
+    ...STATIC_CACHE_OPTS,
   });
 
 export const useWardInterventions = (wardId: number | null) =>
   useQuery({
     queryKey: ["wardInterventions", wardId],
-    queryFn: ({ signal }) => apiClient.wardInterventions(wardId!, signal),
+    queryFn: () => staticData.wardInterventions(wardId!),
     enabled: wardId != null,
-    staleTime: STALE_STATIC,
+    ...STATIC_CACHE_OPTS,
   });
 
 export const useAllHistory = () =>
   useQuery({
     queryKey: ["allHistory"],
-    queryFn: ({ signal }) => apiClient.allHistory(undefined, signal),
-    staleTime: STALE_STATIC,
+    queryFn: () => staticData.allHistory(),
+    ...STATIC_CACHE_OPTS,
   });
 
 export const useAllInterventions = (interventionType?: string) =>
   useQuery({
     queryKey: ["allInterventions", interventionType ?? "all"],
-    queryFn: ({ signal }) => apiClient.allInterventions(interventionType, signal),
-    staleTime: STALE_STATIC,
+    queryFn: () => staticData.allInterventions(interventionType),
+    ...STATIC_CACHE_OPTS,
   });
 
 export const useRankings = (scenario = "baseline_45_25_30", topN = 225) =>
   useQuery({
     queryKey: ["rankings", scenario, topN],
     queryFn: ({ signal }) => apiClient.rankings({ scenario, top_n: topN }, signal),
-    staleTime: STALE_STATIC,
+    ...STATIC_CACHE_OPTS,
   });
 
 export const useHotspots = (topN = 225) =>
   useQuery({
     queryKey: ["hotspots", topN],
-    queryFn: ({ signal }) => apiClient.hotspots(topN, signal),
-    staleTime: STALE_STATIC,
+    queryFn: () => staticData.hotspots().then((hs) => ({ ...hs, top_wards: hs.top_wards.slice(0, topN) })),
+    ...STATIC_CACHE_OPTS,
   });
 
 export const useValidation = () =>
   useQuery({
     queryKey: ["validation"],
-    queryFn: ({ signal }) => apiClient.validation(signal),
-    staleTime: STALE_STATIC,
+    queryFn: () => staticData.validation(),
+    ...STATIC_CACHE_OPTS,
   });
 
 export const useSpatialChecks = () =>
   useQuery({
     queryKey: ["spatialChecks"],
-    queryFn: ({ signal }) => apiClient.spatialChecks(signal),
-    staleTime: STALE_STATIC,
+    queryFn: () => staticData.spatialChecks(),
+    ...STATIC_CACHE_OPTS,
   });
 
-export const useWardGeoJSON = (simplifyTolerance = 0.00035) =>
+/**
+ * Shared topology-preserving GeoJSON for all 2D maps (all 225 wards).
+ * Legacy tolerance parameter is intentionally ignored so every page shares one cache entry.
+ */
+export const useWardGeoJSON = (_simplifyTolerance?: number) => {
+  void _simplifyTolerance;
+  return useQuery({
+    queryKey: ["geojson", "map"],
+    queryFn: () => staticData.geojsonMap(),
+    ...STATIC_CACHE_OPTS,
+  });
+};
+
+/** Ultra-lightweight topology-preserving GeoJSON (4,847 vertices) for the 3D homepage. */
+export const useWardGeoJSON3D = () =>
   useQuery({
-    queryKey: ["geojson", simplifyTolerance],
-    queryFn: ({ signal }) => apiClient.geojson(simplifyTolerance, signal),
-    staleTime: STALE_STATIC,
+    queryKey: ["geojson", "3d"],
+    queryFn: () => staticData.geojson3D(),
+    ...STATIC_CACHE_OPTS,
   });
 
+/** Dynamic constrained budget optimization — remains backed by live FastAPI MILP solver. */
 export const useOptimizeMutation = () =>
   useMutation({
     mutationFn: (payload: OptimizeRequest) => apiClient.optimize(payload),

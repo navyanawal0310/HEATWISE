@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "data_version": "2.0.0",
+  "generated_at_utc": "2026-12-29T16:34:08.921858+00:00",
+  "source_manifest_updated_at_utc": "2026-12-24T16:58:17.880366+00:00",
+  "verification": {
+    "ward_count": 225,
+    "all_225_ids_present": true,
+    "all_geometries_valid": true,
+    "max_priority_score_diff": 4.998e-05
+  },
+  "totals": {
+    "raw_bytes": 1988990,
+    "gzip_bytes": 298203
+  },
+  "files": [
+    {
+      "file": "wards_geo.json",
+      "raw_bytes": 253900,
+      "gzip_bytes": 52307,
+      "sha256": "dc50a22d98c29e4c09e1bb91f2045883ed664935cfe3a094d616dbb68ee68a65",
+      "tolerance_deg": 0.00035,
+      "coord_decimals": 5,
+      "ward_count": 225,
+      "vertex_count": 6295
+    },
+    {
+      "file": "wards_geo_3d.json",
+      "raw_bytes": 213025,
+      "gzip_bytes": 40307,
+      "sha256": "c48ef589fae0d3c5bad5c1a997f8effe3fe08ac962170d7d665e88e2b4102621",
+      "tolerance_deg": 0.0006,
+      "coord_decimals": 4,
+      "ward_count": 225,
+      "vertex_count": 4703
+    },
+    {
+      "file": "metadata.json",
+      "raw_bytes": 1528,
+      "gzip_bytes": 892,
+      "sha256": "45f8561e3ae5fef3e05cf6e503e78ee6e5c1216305e2f0d5df162a481c894730"
+    },
+    {
+      "file": "wards.json",
+      "raw_bytes": 97321,
+      "gzip_bytes": 14199,
+      "sha256": "ad97e3debca55bf47f51d325d72fd68d36101f9f83512985c0dbb13eb8c42a97"
+    },
+    {
+      "file": "ward_details.json",
+      "raw_bytes": 595632,
+      "gzip_bytes": 77419,
+      "sha256": "1155db90047481e6a8b19cbd44031bacff8b055445f7ca0cac587b0ef3809b1f"
+    },
+    {
+      "file": "history.json",
+      "raw_bytes": 188078,
+      "gzip_bytes": 25266,
+      "sha256": "48e02ef549ba4791cdbb98f4de92577484ee4454ab2bf605f335f056e29fbf4c"
+    },
+    {
+      "file": "interventions.json",
+      "raw_bytes": 450035,
+      "gzip_bytes": 58635,
+      "sha256": "a2d279ac6f9389f217df3958de2fe5e3419690d0b23cf333780ffaf62bd45229"
+    },
+    {
+      "file": "hotspots.json",
+      "raw_bytes": 72125,
+      "gzip_bytes": 9253,
+      "sha256": "875843403eb3b973b9c03c6368c2ede999df416c874347fed93b7d1575603cd6"
+    },
+    {
+      "file": "validation.json",
+      "raw_bytes": 62723,
+      "gzip_bytes": 13918,
+      "sha256": "3f8551bd15a47c5ba0fc797ee7ab57095ada457340bbda8a05678fbfc4d04e0d"
+    },
+    {
+      "file": "spatial_checks.json",
+      "raw_bytes": 10853,
+      "gzip_bytes": 1795,
+      "sha256": "d7ab989842f3153bf08495290e1150dff9508fb11ce2060e2c7c1956665f8b7c"
+    },
+    {
+      "file": "demo_optimization_100cr.json",
+      "raw_bytes": 43770,
+      "gzip_bytes": 4212,
+      "sha256": "05633df293d2659748ff185e773bca2d074806b1e4bfebf1be9b5fe766ef0fc4"
+    }
+  ]
+}

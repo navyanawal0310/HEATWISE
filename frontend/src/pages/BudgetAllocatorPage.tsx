@@ -329,6 +329,8 @@ export default function BudgetAllocatorPage() {
   const [mapResetKey, setMapResetKey] = useState<number>(0);
   const [showAllRows, setShowAllRows] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<"funding" | "priority" | "suitability">("funding");
+  const [tableFilterType, setTableFilterType] = useState<string>("all");
+  const [tableSearch, setTableSearch] = useState<string>("");
 
   // Panels: method, scenarios, shortlist
   const [methodOpen, setMethodOpen] = useState<boolean>(false);
@@ -499,14 +501,19 @@ export default function BudgetAllocatorPage() {
   }, [activeResult]);
 
   const sortedAllocations = useMemo(() => {
-    const rows = [...(activeResult?.allocations ?? [])];
+    const q = tableSearch.trim().toLowerCase();
+    const rows = (activeResult?.allocations ?? []).filter((a) => {
+      if (tableFilterType !== "all" && a.intervention_type !== tableFilterType) return false;
+      if (q && !a.ward_name.toLowerCase().includes(q) && !String(a.ward_id).includes(q)) return false;
+      return true;
+    });
     rows.sort((a, b) => {
       if (sortBy === "priority") return b.priority_score - a.priority_score || b.expenditure_lakh_illustrative - a.expenditure_lakh_illustrative;
       if (sortBy === "suitability") return b.suitability_score - a.suitability_score || b.expenditure_lakh_illustrative - a.expenditure_lakh_illustrative;
       return b.expenditure_lakh_illustrative - a.expenditure_lakh_illustrative;
     });
     return rows;
-  }, [activeResult, sortBy]);
+  }, [activeResult, sortBy, tableFilterType, tableSearch]);
 
   const selectedWardAllocations = useMemo(() => {
     if (selectedWardId == null || !activeResult) return [];
@@ -783,7 +790,7 @@ export default function BudgetAllocatorPage() {
                 onClick={() => setCostsOpen((o) => !o)}
                 className="w-full flex items-center justify-between text-[14px] font-medium text-[#F1F5F9] hover:text-[#54D6F5] transition-colors"
               >
-                <span>Cost assumptions</span>
+                <span>Advanced cost assumptions</span>
                 {costsOpen ? <ChevronUp className="w-4 h-4 text-[#94A3B8]" /> : <ChevronDown className="w-4 h-4 text-[#94A3B8]" />}
               </button>
 
@@ -841,7 +848,7 @@ export default function BudgetAllocatorPage() {
               disabled={mutation.isPending}
               className="w-full py-2.5 px-4 text-[14px] font-medium bg-[#54D6F5]/14 border border-[#54D6F5]/75 text-[#F1F5F9] hover:bg-[#54D6F5]/22 disabled:opacity-50 transition-colors"
             >
-              {mutation.isPending ? "Generating plan…" : "Generate investment plan"}
+              {mutation.isPending ? "Generating allocation…" : "Generate allocation"}
             </button>
           </aside>
 
@@ -1386,12 +1393,37 @@ export default function BudgetAllocatorPage() {
                         <h2 className="text-[15px] font-medium text-[#F1F5F9]">
                           Recommended investments
                           <span className="text-[13px] font-normal text-[#94A3B8] ml-2">
-                            ({sortedAllocations.length} total)
+                            ({sortedAllocations.length}
+                            {sortedAllocations.length !== (activeResult?.allocations.length ?? 0)
+                              ? ` of ${activeResult?.allocations.length ?? 0}`
+                              : " total"}
+                            )
                           </span>
                         </h2>
 
-                        <div className="flex items-center gap-2 text-[13px]">
-                          <label htmlFor="alloc-sort" className="text-[#94A3B8]">Sort by</label>
+                        <div className="flex flex-wrap items-center gap-2 text-[13px]">
+                          <input
+                            type="search"
+                            aria-label="Filter allocations by ward"
+                            placeholder="Filter by ward…"
+                            value={tableSearch}
+                            onChange={(e) => setTableSearch(e.target.value)}
+                            className="w-40 bg-[#07152B] border border-slate-700/80 px-2.5 py-1 text-[13px] text-[#F1F5F9] outline-none focus:border-[#54D6F5]"
+                          />
+                          <select
+                            aria-label="Filter allocations by intervention"
+                            value={tableFilterType}
+                            onChange={(e) => setTableFilterType(e.target.value)}
+                            className="bg-[#07152B] border border-slate-700/80 px-2.5 py-1 text-[13px] text-[#F1F5F9] outline-none focus:border-[#54D6F5]"
+                          >
+                            <option value="all">All project types</option>
+                            {spendByIntervention.map((s) => (
+                              <option key={s.key} value={s.key}>
+                                {META_BY_KEY.get(s.key)?.label ?? s.name}
+                              </option>
+                            ))}
+                          </select>
+                          <label htmlFor="alloc-sort" className="text-[#94A3B8] ml-1">Sort</label>
                           <select
                             id="alloc-sort"
                             value={sortBy}

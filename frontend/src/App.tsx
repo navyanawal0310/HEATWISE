@@ -13,6 +13,7 @@ const WardExplorerPage = lazy(() => import("@/pages/WardExplorerPage"));
 const InterventionLabPage = lazy(() => import("@/pages/InterventionLabPage"));
 const BudgetAllocatorPage = lazy(() => import("@/pages/BudgetAllocatorPage"));
 const ScientificEvidencePage = lazy(() => import("@/pages/ScientificEvidencePage"));
+const VisualDemoPage = lazy(() => import("@/pages/VisualDemoPage"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -40,6 +41,14 @@ function AppRoutes() {
           element={
             <Suspense fallback={<LoadingState label="Initializing The Living City…" />}>
               <LandingPage onStartDemo={startDemo} />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/visual-demo"
+          element={
+            <Suspense fallback={<LoadingState label="Preparing visual demonstration…" />}>
+              <VisualDemoPage />
             </Suspense>
           }
         />
