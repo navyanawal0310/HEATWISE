@@ -10,4 +10,5 @@ services:
       - key: PYTHON_VERSION
         value: "3.11.0"
       - key: HEATWISE_ALLOWED_ORIGINS
-        value: "https://your-heatwise-site.netlify.app,http://localhost:5173"
+        value: "https://heatwise-bengaluru.netlify.app,http://localhost:5173"
+
