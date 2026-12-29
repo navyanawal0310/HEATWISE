@@ -17,16 +17,21 @@ import {
 import { staticData } from "@/api/staticData";
 import type { Custom3DLayerSpec } from "@/components/BengaluruCity3D";
 import {
+  bakeLayerBitmap,
+  buildStageGeometry,
+  CachedBitmapCanvas,
+  CinematicCamera,
+  FocusedWardOverlay,
+  ProgressiveAllocationCanvas,
+  type CameraTarget,
+  type LayerBitmaps,
+  type StageGeometry,
+} from "@/components/CinematicStage";
+import {
   CoolRoadSurfacesSVG,
   ReflectiveRoofsSVG,
   TreeLinedStreetsSVG,
 } from "@/components/InterventionIllustrations";
-import {
-  prepareCityGeometry,
-  WardCanvasMap,
-  type CanvasCallout,
-  type PreparedCityGeometry,
-} from "@/components/WardCanvasMap";
 import {
   DATA_INTEGRATION_LAYERS,
   DEMO_SCENES,
@@ -50,16 +55,19 @@ import {
 } from "@/utils/commandLayers";
 import { prefersReducedMotion } from "@/utils/webgl";
 
+const loadCity3D = () => import("@/components/BengaluruCity3D");
 const BengaluruCity3D = lazy(() =>
-  import("@/components/BengaluruCity3D").then((m) => ({ default: m.BengaluruCity3D }))
+  loadCity3D().then((m) => ({ default: m.BengaluruCity3D }))
 );
 
 type QualityMode = "high" | "standard" | "low";
 
 interface DemoBundle {
-  geoMap: WardGeoJSON;
   geo3D: WardGeoJSON;
-  geometry: PreparedCityGeometry;
+  geometry: StageGeometry;
+  bitmaps: LayerBitmaps;
+  optColors: Record<number, string>;
+  optOrder: number[];
   wards: WardSummary[];
   history: AllHistoryResponse;
   interventions: AllInterventionsResponse;
@@ -115,20 +123,19 @@ const SHORT_IV_LABELS: Record<string, string> = {
 const WORKFLOW_WORDS = ["Observe", "Understand", "Prioritise", "Intervene", "Allocate"];
 const OTHER_4_IVS = ["Shaded walkways", "Green spaces", "Public cooling stations", "Water-sensitive design"];
 
-function buildColorMap(
-  geometry: PreparedCityGeometry,
+function mapColors(
+  geom: StageGeometry,
   stops: Array<[number, string]>,
-  getter: (id: number) => number | null
+  getVal: (id: number) => number | null
 ): Record<number, string> {
   const out: Record<number, string> = {};
-  for (const w of geometry.wards) {
-    const v = getter(w.id);
+  for (const w of geom.wards) {
+    const v = getVal(w.id);
     out[w.id] = v != null && Number.isFinite(v) ? interpolateColor(v, stops) : MISSING_DATA_COLOR;
   }
   return out;
 }
 
-/** Smooth animated scatter chart (SVG, zero Recharts resize observer overhead). */
 function AnimatedModisScatter({
   points,
   progress,
@@ -138,11 +145,11 @@ function AnimatedModisScatter({
 }) {
   const minT = 28;
   const maxT = 43;
-  const padL = 56;
-  const padB = 46;
+  const padL = 78;
+  const padB = 48;
   const padT = 20;
   const padR = 24;
-  const W = 540;
+  const W = 560;
   const H = 380;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
@@ -154,58 +161,34 @@ function AnimatedModisScatter({
 
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full h-full max-w-[560px]" role="img" aria-label="Landsat versus MODIS matched mean surface temperatures with 1:1 reference line">
-      {/* Subtle axes & gridlines */}
       {ticks.map((t) => (
         <g key={t}>
           <line x1={padL} y1={toY(t)} x2={W - padR} y2={toY(t)} stroke="rgba(148,163,184,0.14)" strokeWidth="1" />
           <line x1={toX(t)} y1={padT} x2={toX(t)} y2={H - padB} stroke="rgba(148,163,184,0.10)" strokeWidth="1" />
-          <text x={padL - 10} y={toY(t) + 5} textAnchor="end" fill="#94A3B8" fontSize="16">
-            {t}°
-          </text>
-          <text x={toX(t)} y={H - padB + 22} textAnchor="middle" fill="#94A3B8" fontSize="16">
-            {t}°
-          </text>
+          <text x={padL - 10} y={toY(t) + 5} textAnchor="end" fill="#94A3B8" fontSize="16">{t}°</text>
+          <text x={toX(t)} y={H - padB + 22} textAnchor="middle" fill="#94A3B8" fontSize="16">{t}°</text>
         </g>
       ))}
-      <text x={padL + plotW / 2} y={H - 4} textAnchor="middle" fill="#CBD5E1" fontSize="16">
-        MODIS temperature (°C)
+      <text x={padL + plotW / 2} y={H - 4} textAnchor="middle" fill="#CBD5E1" fontSize="16">MODIS mean (°C)</text>
+      <text x={16} y={padT + plotH / 2} textAnchor="middle" fill="#CBD5E1" fontSize="16" transform={`rotate(-90 16 ${padT + plotH / 2})`}>
+        Landsat mean (°C)
       </text>
-      <text
-        x={18}
-        y={padT + plotH / 2}
-        textAnchor="middle"
-        fill="#CBD5E1"
-        fontSize="16"
-        transform={`rotate(-90 18 ${padT + plotH / 2})`}
-      >
-        Landsat temperature (°C)
-      </text>
-
-      {/* 1:1 reference line */}
       <line
         x1={toX(minT)}
         y1={toY(minT)}
         x2={toX(maxT)}
         y2={toY(maxT)}
         stroke="#94A3B8"
-        strokeWidth="1.8"
+        strokeWidth="2"
         strokeDasharray="6 6"
-        strokeOpacity={0.75}
-        style={{
-          strokeDashoffset: (1 - Math.min(1, progress * 1.4)) * lineLen,
-        }}
+        strokeOpacity={0.8}
+        style={{ strokeDashoffset: (1 - Math.min(1, progress * 1.4)) * lineLen }}
       />
-      <text x={toX(38.5)} y={toY(37.1)} fill="#94A3B8" fontSize="16">
-        1:1 line
-      </text>
-
-      {/* Animated matched date points */}
+      <text x={toX(38.2)} y={toY(36.7)} fill="#94A3B8" fontSize="16">1:1 line</text>
       {points.slice(0, visibleCount).map((pt) => {
-        const r = 7 + Math.min(8, Math.sqrt(pt.n) / 3.2);
+        const r = 8 + Math.min(8, Math.sqrt(pt.n) / 3.2);
         return (
-          <g key={pt.date}>
-            <circle cx={toX(pt.modis)} cy={toY(pt.landsat)} r={r} fill="#54D6F5" fillOpacity={0.9} stroke="#030711" strokeWidth="1.5" />
-          </g>
+          <circle key={pt.date} cx={toX(pt.modis)} cy={toY(pt.landsat)} r={r} fill="#54D6F5" fillOpacity={0.92} stroke="#030711" strokeWidth="1.5" />
         );
       })}
     </svg>
@@ -219,7 +202,7 @@ export default function VisualDemoPage() {
   const reduced = useMemo(() => prefersReducedMotion(), []);
 
   const [bundle, setBundle] = useState<DemoBundle | null>(null);
-  const [loadCount, setLoadCount] = useState(0);
+  const [loadPct, setLoadPct] = useState(0);
   const [loadErr, setLoadErr] = useState<string | null>(null);
   const [started, setStarted] = useState<boolean>(() => {
     const sc = Number(params.get("scene"));
@@ -235,117 +218,130 @@ export default function VisualDemoPage() {
   const [replayKey, setReplayKey] = useState<number>(0);
   const [indexOpen, setIndexOpen] = useState<boolean>(false);
   const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
-  const [quality, setQuality] = useState<QualityMode>(reduced ? "low" : "high");
+  // Standard quality is the requested default for smooth laptop playback
+  const [quality, setQuality] = useState<QualityMode>(reduced ? "low" : "standard");
   const [qualityMenuOpen, setQualityMenuOpen] = useState<boolean>(false);
-  const [autoDowngraded, setAutoDowngraded] = useState<boolean>(false);
 
-  // Scene-specific animation states (low-frequency discrete steps, never 60fps React loops!)
-  const [s1Progress, setS1Progress] = useState<number>(reduced ? 1 : 0);
-  const [s2ShowThermal, setS2ShowThermal] = useState<boolean>(reduced);
+  // Scene sub-phases (discrete low-frequency triggers — NEVER 60fps React loops!)
+  const [s1Entered, setS1Entered] = useState<boolean>(reduced);
+  const [s2Focus, setS2Focus] = useState<"city" | "kaveripura" | "ulsoor" | "gap">("city");
   const [s3Exploded, setS3Exploded] = useState<boolean>(false);
+  const [s3Orbit, setS3Orbit] = useState<number>(0);
   const [s4Step, setS4Step] = useState<number>(reduced ? 5 : 0);
   const [s5Year, setS5Year] = useState<number>(2025);
   const [s5Hotspots, setS5Hotspots] = useState<boolean>(false);
   const [s6Stage, setS6Stage] = useState<number>(reduced ? 3 : 0);
-  const [s7Mode, setS7Mode] = useState<"weights" | "3d">(reduced ? "3d" : "weights");
+  const [s7Elevated, setS7Elevated] = useState<boolean>(reduced);
   const [s9Key, setS9Key] = useState<"cool_roofs" | "urban_tree_planting" | "cool_pavements">("cool_roofs");
   const [s10Step, setS10Step] = useState<number>(reduced ? 3 : 1);
   const [s11Progress, setS11Progress] = useState<number>(reduced ? 1 : 0);
+  const [s12ZoomedOut, setS12ZoomedOut] = useState<boolean>(reduced);
 
-  const TOTAL_ASSETS = 7;
-
-  // Load all verified static assets ONCE and precompute Path2D geometry once
-  const preloadAssets = useCallback(async () => {
+  // Load verified static data ONCE and pre-bake reusable offscreen bitmaps ONCE
+  const preload = useCallback(async () => {
     setLoadErr(null);
-    setLoadCount(0);
-    let done = 0;
-    const track = <T,>(p: Promise<T>): Promise<T> =>
-      p.then((res) => {
-        done += 1;
-        setLoadCount(done);
-        return res;
-      });
+    setLoadPct(10);
     try {
-      const [geoMap, geo3D, wards, history, interventions, validation, opt100] = await Promise.all([
-        track(staticData.geojsonMap()),
-        track(staticData.geojson3D()),
-        track(staticData.wards()),
-        track(staticData.allHistory()),
-        track(staticData.allInterventions()),
-        track(staticData.validation()),
-        track(staticData.demoOptimization100Cr()),
+      const [geo3D, wards, history, interventions, validation, opt100] = await Promise.all([
+        staticData.geojson3D(),
+        staticData.wards(),
+        staticData.allHistory(),
+        staticData.allInterventions(),
+        staticData.validation(),
+        staticData.demoOptimization100Cr(),
       ]);
-      const geometry = prepareCityGeometry(geo3D);
-      setBundle({ geoMap, geo3D, geometry, wards, history, interventions, validation, opt100 });
+      setLoadPct(65);
+
+      const geometry = buildStageGeometry(geo3D, 1000);
+      const res = 1024;
+      const neutralColors: Record<number, string> = {};
+      for (const w of geometry.wards) neutralColors[w.id] = "#0C192C";
+
+      const bitmaps: LayerBitmaps = {
+        neutral: bakeLayerBitmap(geometry, neutralColors, { res, stroke: "rgba(148,163,184,0.22)", lineWidth: 0.7 }),
+        outline: bakeLayerBitmap(geometry, neutralColors, { res, outlineOnly: true, stroke: "rgba(84,214,245,0.78)", lineWidth: 1.25 }),
+        thermal: bakeLayerBitmap(geometry, mapColors(geometry, COMMAND_LAYER_SPECS.thermal.stops, (id) => geometry.byId.get(id)?.lst ?? null), { res }),
+        vegetation: bakeLayerBitmap(geometry, mapColors(geometry, COMMAND_LAYER_SPECS.vegetation.stops, (id) => geometry.byId.get(id)?.ndvi ?? null), { res }),
+        population: bakeLayerBitmap(geometry, mapColors(geometry, COMMAND_LAYER_SPECS.population.stops, (id) => geometry.byId.get(id)?.popDensity ?? null), { res }),
+        hotspot: bakeLayerBitmap(geometry, mapColors(geometry, COMMAND_LAYER_SPECS.hotspot.stops, (id) => geometry.byId.get(id)?.hotspotPct ?? null), { res }),
+        priority: bakeLayerBitmap(geometry, mapColors(geometry, COMMAND_LAYER_SPECS.priority.stops, (id) => geometry.byId.get(id)?.priorityScore ?? null), { res }),
+        byYear: {},
+        byIv: {},
+      };
+
+      for (const yr of [2022, 2023, 2024, 2025, 2026]) {
+        const m = new Map<number, number | null>();
+        for (const r of history.records) if (r.year === yr) m.set(r.ward_id, r.LST_C ?? null);
+        bitmaps.byYear[yr] = bakeLayerBitmap(geometry, mapColors(geometry, COMMAND_LAYER_SPECS.thermal.stops, (id) => m.get(id) ?? null), { res });
+      }
+
+      for (const key of ["cool_roofs", "urban_tree_planting", "cool_pavements"]) {
+        const m = new Map<number, number>();
+        for (const r of interventions.records) if (r.intervention_type === key) m.set(r.ward_id, r.suitability_score);
+        bitmaps.byIv[key] = bakeLayerBitmap(geometry, mapColors(geometry, SUIT_STOPS, (id) => m.get(id) ?? null), { res });
+      }
+
+      const spendMap = new Map<number, number>();
+      for (const a of opt100.allocations) {
+        spendMap.set(a.ward_id, (spendMap.get(a.ward_id) ?? 0) + a.expenditure_lakh_illustrative);
+      }
+      const optColors = mapColors(geometry, RUPEE_STOPS, (id) => spendMap.get(id) ?? null);
+      const optOrder = [...spendMap.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
+
+      setLoadPct(100);
+      setBundle({ geo3D, geometry, bitmaps, optColors, optOrder, wards, history, interventions, validation, opt100 });
     } catch (err) {
-      setLoadErr(err instanceof Error ? err.message : "Unable to preload presentation datasets.");
+      setLoadErr(err instanceof Error ? err.message : "Unable to load presentation data.");
     }
   }, []);
 
   useEffect(() => {
-    preloadAssets();
-  }, [preloadAssets]);
+    preload();
+  }, [preload]);
 
-  // Adaptive quality monitor: detects sustained frame drops during active sessions only
+  // Pre-warm the Three.js chunk silently on Scene 6 so Scene 7 3D elevates instantaneously
   useEffect(() => {
-    if (!started || quality === "low") return;
-    let rafId = 0;
-    let last = performance.now();
-    let slowFrames = 0;
-    let sampled = 0;
-    const sampleWindow = 40;
-    const check = (now: number) => {
-      const dt = now - last;
-      last = now;
-      sampled += 1;
-      if (dt > 42) slowFrames += 1;
-      if (sampled >= sampleWindow) {
-        if (slowFrames >= 14) {
-          setQuality((prev) => (prev === "high" ? "standard" : "low"));
-          setAutoDowngraded(true);
-        }
-        return; // stop monitoring after check window (0% idle CPU)
-      }
-      rafId = requestAnimationFrame(check);
-    };
-    rafId = requestAnimationFrame(check);
-    return () => cancelAnimationFrame(rafId);
-  }, [scene, started, quality]);
+    if (scene === 6 && quality !== "low") {
+      loadCity3D().catch(() => {});
+    }
+  }, [scene, quality]);
 
-  // Keep ?scene=N synced for refresh safety
   useEffect(() => {
     if (!started) return;
     setParams({ scene: String(scene) }, { replace: true });
   }, [scene, started, setParams]);
 
-  // Discrete, low-overhead scene entrance timers (clears immediately on scene leave!)
+  // Drive coordinated camera & layer choreography per scene (clears timers immediately on leave!)
   useEffect(() => {
     if (!started) return;
     const timers: number[] = [];
     const instant = reduced;
 
     if (scene === 1) {
-      if (instant) setS1Progress(1);
-      else {
-        setS1Progress(0);
-        for (let i = 1; i <= 10; i++) {
-          timers.push(window.setTimeout(() => setS1Progress(i / 10), i * 180));
-        }
-      }
+      setS1Entered(instant);
+      if (!instant) timers.push(window.setTimeout(() => setS1Entered(true), 120));
     } else if (scene === 2) {
-      setS2ShowThermal(instant);
-      if (!instant) timers.push(window.setTimeout(() => setS2ShowThermal(true), 550));
+      if (instant) setS2Focus("gap");
+      else {
+        setS2Focus("city");
+        timers.push(window.setTimeout(() => setS2Focus("kaveripura"), 900));
+        timers.push(window.setTimeout(() => setS2Focus("ulsoor"), 2800));
+        timers.push(window.setTimeout(() => setS2Focus("gap"), 4700));
+      }
     } else if (scene === 3) {
       setS3Exploded(!instant);
+      setS3Orbit(0);
       if (!instant) {
-        timers.push(window.setTimeout(() => setS3Exploded(false), 3200));
+        timers.push(window.setTimeout(() => setS3Orbit(16), 900));
+        timers.push(window.setTimeout(() => setS3Orbit(-10), 2600));
+        timers.push(window.setTimeout(() => { setS3Exploded(false); setS3Orbit(0); }, 4400));
       }
     } else if (scene === 4) {
       if (instant) setS4Step(5);
       else {
         setS4Step(0);
         [1, 2, 3, 4, 5].forEach((st, i) => {
-          timers.push(window.setTimeout(() => setS4Step(st), 300 + i * 500));
+          timers.push(window.setTimeout(() => setS4Step(st), 300 + i * 520));
         });
       }
     } else if (scene === 5) {
@@ -354,43 +350,42 @@ export default function VisualDemoPage() {
       else {
         setS5Year(2022);
         [2023, 2024, 2025, 2026].forEach((yr, i) => {
-          timers.push(window.setTimeout(() => setS5Year(yr), (i + 1) * 1100));
+          timers.push(window.setTimeout(() => setS5Year(yr), (i + 1) * 1050));
         });
       }
     } else if (scene === 6) {
       if (instant) setS6Stage(3);
       else {
         setS6Stage(0);
-        timers.push(window.setTimeout(() => setS6Stage(1), 250));
-        timers.push(window.setTimeout(() => setS6Stage(2), 1150));
-        timers.push(window.setTimeout(() => setS6Stage(3), 2100));
+        timers.push(window.setTimeout(() => setS6Stage(1), 220));
+        timers.push(window.setTimeout(() => setS6Stage(2), 1100));
+        timers.push(window.setTimeout(() => setS6Stage(3), 2000));
       }
     } else if (scene === 7) {
-      if (quality === "low" || instant) {
-        setS7Mode("weights");
-      } else {
-        setS7Mode("weights");
-        timers.push(window.setTimeout(() => setS7Mode("3d"), 2000));
-      }
+      setS7Elevated(instant);
+      if (!instant) timers.push(window.setTimeout(() => setS7Elevated(true), 1700));
     } else if (scene === 10) {
       if (instant) setS10Step(3);
       else {
         setS10Step(1);
-        timers.push(window.setTimeout(() => setS10Step(2), 850));
-        timers.push(window.setTimeout(() => setS10Step(3), 1700));
+        timers.push(window.setTimeout(() => setS10Step(2), 800));
+        timers.push(window.setTimeout(() => setS10Step(3), 1600));
       }
     } else if (scene === 11) {
       if (instant) setS11Progress(1);
       else {
         setS11Progress(0);
-        for (let i = 1; i <= 12; i++) {
-          timers.push(window.setTimeout(() => setS11Progress(i / 12), i * 190));
+        for (let i = 1; i <= 14; i++) {
+          timers.push(window.setTimeout(() => setS11Progress(i / 14), i * 180));
         }
       }
+    } else if (scene === 12) {
+      setS12ZoomedOut(instant);
+      if (!instant) timers.push(window.setTimeout(() => setS12ZoomedOut(true), 160));
     }
 
     return () => timers.forEach((t) => window.clearTimeout(t));
-  }, [scene, replayKey, started, reduced, quality]);
+  }, [scene, replayKey, started, reduced]);
 
   useEffect(() => {
     const onFs = () => setIsFullscreen(Boolean(document.fullscreenElement));
@@ -434,45 +429,14 @@ export default function VisualDemoPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [started, indexOpen, qualityMenuOpen, goNext, goPrev, toggleFullscreen, navigate]);
 
-  // Precomputed color maps (computed ONCE per bundle — zero recomputation on frame ticks!)
-  const colorMaps = useMemo(() => {
+  const extremes = useMemo(() => {
     if (!bundle) return null;
-    const g = bundle.geometry;
-    const neutral: Record<number, string> = {};
-    for (const w of g.wards) neutral[w.id] = "#0D1B2E";
-
-    const thermal = buildColorMap(g, COMMAND_LAYER_SPECS.thermal.stops, (id) => g.byId.get(id)?.lst ?? null);
-    const vegetation = buildColorMap(g, COMMAND_LAYER_SPECS.vegetation.stops, (id) => g.byId.get(id)?.ndvi ?? null);
-    const population = buildColorMap(g, COMMAND_LAYER_SPECS.population.stops, (id) => g.byId.get(id)?.popDensity ?? null);
-    const hotspot = buildColorMap(g, COMMAND_LAYER_SPECS.hotspot.stops, (id) => g.byId.get(id)?.hotspotPct ?? null);
-    const priority = buildColorMap(g, COMMAND_LAYER_SPECS.priority.stops, (id) => g.byId.get(id)?.priorityScore ?? null);
-
-    const byYear: Record<number, Record<number, string>> = {};
-    for (const yr of [2022, 2023, 2024, 2025, 2026]) {
-      const m = new Map<number, number | null>();
-      for (const r of bundle.history.records) {
-        if (r.year === yr) m.set(r.ward_id, r.LST_C ?? null);
-      }
-      byYear[yr] = buildColorMap(g, COMMAND_LAYER_SPECS.thermal.stops, (id) => m.get(id) ?? null);
-    }
-
-    const byIv: Record<string, Record<number, string>> = {};
-    for (const key of ["cool_roofs", "urban_tree_planting", "cool_pavements"]) {
-      const m = new Map<number, number>();
-      for (const r of bundle.interventions.records) {
-        if (r.intervention_type === key) m.set(r.ward_id, r.suitability_score);
-      }
-      byIv[key] = buildColorMap(g, SUIT_STOPS, (id) => m.get(id) ?? null);
-    }
-
-    const spendMap = new Map<number, number>();
-    for (const a of bundle.opt100.allocations) {
-      spendMap.set(a.ward_id, (spendMap.get(a.ward_id) ?? 0) + a.expenditure_lakh_illustrative);
-    }
-    const optColors = buildColorMap(g, RUPEE_STOPS, (id) => spendMap.get(id) ?? null);
-    const optOrder = [...spendMap.entries()].sort((a, b) => b[1] - a[1]).map(([id]) => id);
-
-    return { neutral, thermal, vegetation, population, hotspot, priority, byYear, byIv, optColors, optOrder };
+    const sorted = [...bundle.wards].sort((a, b) => (b.lst_c_mean ?? 0) - (a.lst_c_mean ?? 0));
+    const hottest = sorted[0];
+    const coolest = sorted[sorted.length - 1];
+    const pad = bundle.wards.find((w) => w.ward_id === 153);
+    const diff = (hottest?.lst_c_mean ?? 0) - (coolest?.lst_c_mean ?? 0);
+    return { hottest, coolest, pad, diff };
   }, [bundle]);
 
   const optByType = useMemo(() => {
@@ -497,22 +461,90 @@ export default function VisualDemoPage() {
     }));
   }, [bundle]);
 
-  const extremes = useMemo(() => {
-    if (!bundle) return null;
-    const sorted = [...bundle.wards].sort((a, b) => (b.lst_c_mean ?? 0) - (a.lst_c_mean ?? 0));
-    const hottest = sorted[0];
-    const coolest = sorted[sorted.length - 1];
-    const pad = bundle.wards.find((w) => w.ward_id === 153);
-    const hal = bundle.wards.find((w) => w.ward_id === 96);
-    const diff = (hottest?.lst_c_mean ?? 0) - (coolest?.lst_c_mean ?? 0);
-    return { hottest, coolest, pad, hal, diff };
-  }, [bundle]);
+  // Compute cinematic camera target for the SINGLE persistent stage!
+  const cameraTarget: CameraTarget = useMemo(() => {
+    const g = bundle?.geometry;
+    const kav = g?.byId.get(138);
+    const uls = g?.byId.get(121);
+    const pad = g?.byId.get(153);
 
-  const maxDpr = quality === "high" ? 1.5 : 1.0;
-  const tweenMs = quality === "low" ? 0 : 650;
+    if (scene === 1) {
+      return s1Entered
+        ? { cx: 500, cy: 500, zoom: 1.06, rotateZ: 0, rotateX: 0, durationMs: 2200 }
+        : { cx: 500, cy: 500, zoom: 0.24, rotateZ: -6, rotateX: 16, durationMs: 0 };
+    }
+    if (scene === 2) {
+      if (s2Focus === "kaveripura" && kav) {
+        return { cx: kav.cx, cy: kav.cy, zoom: 2.8, rotateZ: -2, rotateX: 6, durationMs: 1300 };
+      }
+      if (s2Focus === "ulsoor" && uls) {
+        return { cx: uls.cx, cy: uls.cy, zoom: 2.8, rotateZ: 2, rotateX: 6, durationMs: 1400 };
+      }
+      return { cx: 500, cy: 500, zoom: 1.05, rotateZ: 0, rotateX: 0, durationMs: 1100 };
+    }
+    if (scene === 3) {
+      return { cx: 500, cy: 500, zoom: s3Exploded ? 0.72 : 1.02, rotateZ: 0, rotateX: 0, durationMs: 1200 };
+    }
+    if (scene === 4) {
+      return { cx: 300 + (s4Step - 2.5) * 10, cy: 500, zoom: 0.94 + s4Step * 0.02, rotateZ: 0, rotateX: 0, durationMs: 1000 };
+    }
+    if (scene === 5) {
+      return { cx: 500, cy: 500, zoom: s5Hotspots ? 1.15 : 1.06, rotateZ: s5Hotspots ? 2 : 0, rotateX: 0, durationMs: 1100 };
+    }
+    if (scene === 6) {
+      return { cx: 500, cy: 500, zoom: 0.85, rotateZ: 0, rotateX: 0, durationMs: 900 };
+    }
+    if (scene === 7) {
+      return s7Elevated
+        ? { cx: 500, cy: 500, zoom: 1.04, rotateZ: -18, rotateX: 48, durationMs: 1400 }
+        : { cx: 500, cy: 500, zoom: 0.96, rotateZ: 0, rotateX: 0, durationMs: 900 };
+    }
+    if (scene === 8 && pad) {
+      // Dramatic city-to-neighbourhood zoom right into Padarayanapura (#153)!
+      return { cx: pad.cx, cy: pad.cy, zoom: 6.2, rotateZ: 0, rotateX: 0, durationMs: 1600 };
+    }
+    if (scene === 9) {
+      return { cx: 740, cy: 500, zoom: 0.98, rotateZ: 0, rotateX: 0, durationMs: 1100 };
+    }
+    if (scene === 10) {
+      return { cx: 500, cy: 500, zoom: 0.9, rotateZ: 0, rotateX: 12, durationMs: 1000 };
+    }
+    if (scene === 11) {
+      return { cx: 680, cy: 500, zoom: 0.98, rotateZ: 0, rotateX: 0, durationMs: 1200 };
+    }
+    // Scene 12: slow cinematic zoom out
+    return { cx: 500, cy: 500, zoom: s12ZoomedOut ? 0.72 : 1.06, rotateZ: 0, rotateX: 0, durationMs: 2600 };
+  }, [bundle, scene, s1Entered, s2Focus, s3Exploded, s4Step, s5Hotspots, s7Elevated, s12ZoomedOut]);
+
+  // Select active base offscreen bitmap canvas (ZERO PNG encoding overhead!)
+  const activeBitmap = useMemo(() => {
+    if (!bundle) return null;
+    const b = bundle.bitmaps;
+    if (scene === 1) return b.outline;
+    if (scene === 2) return b.thermal;
+    if (scene === 3) return b.thermal;
+    if (scene === 4) {
+      if (s4Step >= 5) return b.priority;
+      if (s4Step >= 3) return b.population;
+      if (s4Step >= 2) return b.vegetation;
+      if (s4Step >= 1) return b.thermal;
+      return b.neutral;
+    }
+    if (scene === 5) return s5Hotspots ? b.hotspot : b.byYear[s5Year] ?? b.thermal;
+    if (scene === 6) return b.thermal;
+    if (scene === 7) return b.priority;
+    if (scene === 8) return b.priority;
+    if (scene === 9) return b.byIv[s9Key] ?? b.priority;
+    if (scene === 10) return b.neutral;
+    if (scene === 11) return b.neutral;
+    return b.priority;
+  }, [bundle, scene, s4Step, s5Hotspots, s5Year, s9Key]);
+
+  const stageOpacity =
+    scene === 1 ? 0.58 : scene === 6 ? 0.16 : scene === 10 ? 0.28 : scene === 12 ? 0.34 : scene === 3 && s3Exploded ? 0 : 1;
 
   // Preparation screen
-  if (!bundle || !colorMaps || !started) {
+  if (!bundle || !started) {
     return (
       <div
         ref={stageRef}
@@ -527,7 +559,7 @@ export default function VisualDemoPage() {
         </button>
 
         <div className="max-w-xl w-full flex flex-col items-center text-center gap-6">
-          <h1 className="font-display text-[52px] sm:text-[68px] font-medium tracking-[-0.03em] leading-none">
+          <h1 className="font-display text-[56px] sm:text-[72px] font-medium tracking-[-0.03em] leading-none">
             HEATWISE
           </h1>
           <p className="text-[20px] sm:text-[24px] text-[#CBD5E1]/85 leading-snug">
@@ -537,24 +569,17 @@ export default function VisualDemoPage() {
           {loadErr ? (
             <div className="pt-2 flex flex-col items-center gap-3 text-[14px] text-[#FCA5A5]">
               <span>{loadErr}</span>
-              <button
-                type="button"
-                onClick={preloadAssets}
-                className="inline-flex items-center gap-2 px-5 py-2 border border-[#54D6F5]/60 text-[#F1F5F9]"
-              >
+              <button type="button" onClick={preload} className="inline-flex items-center gap-2 px-5 py-2 border border-[#54D6F5]/60 text-[#F1F5F9]">
                 <RefreshCw className="w-4 h-4" /> Retry
               </button>
             </div>
           ) : !bundle ? (
             <div className="w-full max-w-xs flex flex-col gap-2 pt-2">
               <div className="h-1 bg-slate-800 overflow-hidden">
-                <div
-                  className="h-full bg-[#54D6F5] transition-all duration-300"
-                  style={{ width: `${(loadCount / TOTAL_ASSETS) * 100}%` }}
-                />
+                <div className="h-full bg-[#54D6F5] transition-all duration-300" style={{ width: `${loadPct}%` }} />
               </div>
               <p className="text-[13px] text-[#94A3B8] tabular-nums">
-                Preparing city geometry… {loadCount}/{TOTAL_ASSETS}
+                Preparing offscreen city layers… {loadPct}%
               </p>
             </div>
           ) : (
@@ -567,7 +592,7 @@ export default function VisualDemoPage() {
                 <Play className="w-4 h-4" /> Start presentation
               </button>
               <p className="text-[13px] text-[#94A3B8]">
-                ← / → or Space · F fullscreen · G scene index · R replay
+                ← / → or Space · F fullscreen · G scenes · R replay · Quality: {quality}
               </p>
             </div>
           )}
@@ -579,65 +604,163 @@ export default function VisualDemoPage() {
   const sceneMeta = DEMO_SCENES[scene - 1];
   const modisM = bundle.validation.validation_metrics?.modis_validation?.strict_ge80_metrics ?? {};
   const maxSpendCr = Math.max(...optByType.map((b) => b.cr), 1);
-
-  const s2Callouts: CanvasCallout[] =
-    s2ShowThermal && extremes
-      ? [
-          {
-            wardId: extremes.hottest.ward_id,
-            label: `${extremes.hottest.ward_name} · ${extremes.hottest.lst_c_mean?.toFixed(1)}°C`,
-            sublabel: "Warmest ward",
-            color: "#E07A5F",
-            align: "left",
-          },
-          {
-            wardId: extremes.coolest.ward_id,
-            label: `${extremes.coolest.ward_name} · ${extremes.coolest.lst_c_mean?.toFixed(1)}°C`,
-            sublabel: "Coolest ward",
-            color: "#6FA8C8",
-            align: "right",
-          },
-        ]
-      : [];
+  const showWebGL3D = scene === 7 && s7Elevated && quality !== "low";
 
   return (
     <div
       ref={stageRef}
       className="h-screen w-full bg-[#030711] text-[#F1F5F9] flex flex-col overflow-hidden relative select-none"
     >
-      {/* Main Full-Bleed Keynote Stage (NO presenter names at top!) */}
-      <main className="flex-1 min-h-0 relative overflow-hidden">
-        {/* SCENE 1 — BENGALURU FROM ABOVE */}
-        {scene === 1 && (
-          <div className="h-full w-full relative flex items-center justify-center">
+      {/* DISCREET MINIMAL TOP BAR — NO presenter names, NO act labels! */}
+      <div className="fixed top-4 left-6 right-6 z-40 flex items-center justify-between pointer-events-none">
+        <span className="font-display text-[13px] tracking-[0.22em] text-[#CBD5E1]/75">
+          HEATWISE
+        </span>
+        <span className="text-[13px] text-[#94A3B8] tabular-nums">
+          {String(scene).padStart(2, "0")} / 12
+        </span>
+      </div>
+
+      {/* PERSISTENT CINEMATIC STAGE — never remounts between scenes! */}
+      <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
+        <CinematicCamera
+          target={cameraTarget}
+          reduced={reduced}
+          className="relative w-[min(90vh,90vw)] h-[min(90vh,90vw)] flex items-center justify-center transition-opacity duration-700"
+        >
+          <div className="relative w-full h-full transition-opacity duration-700" style={{ opacity: stageOpacity }}>
+            {/* Cached GPU-composited offscreen bitmap layer */}
+            {!showWebGL3D && activeBitmap && scene !== 11 && (
+              <CachedBitmapCanvas source={activeBitmap} className="w-full h-full object-contain transition-opacity duration-500" />
+            )}
+
+            {/* Scene 2 highlight rings for Kaveripura & Ulsoor */}
+            {scene === 2 && (s2Focus === "kaveripura" || s2Focus === "ulsoor") && (
+              <div className="absolute inset-0">
+                <FocusedWardOverlay
+                  geometry={bundle.geometry}
+                  wardId={s2Focus === "kaveripura" ? 138 : 121}
+                  stroke={s2Focus === "kaveripura" ? "#F97316" : "#54D6F5"}
+                  lineWidth={1.8}
+                  dimBackground
+                />
+              </div>
+            )}
+
+            {/* Scene 8 dramatic dim-surround + sharp Padarayanapura highlight */}
+            {scene === 8 && (
+              <div className="absolute inset-0">
+                <FocusedWardOverlay
+                  geometry={bundle.geometry}
+                  wardId={153}
+                  stroke="#54D6F5"
+                  lineWidth={1.1}
+                  dimBackground
+                />
+              </div>
+            )}
+
+            {/* Scene 11 progressive 55-ward funding illumination */}
+            {scene === 11 && (
+              <div className="absolute inset-0">
+                <ProgressiveAllocationCanvas
+                  geometry={bundle.geometry}
+                  colorById={bundle.optColors}
+                  orderedWardIds={bundle.optOrder}
+                  progress={s11Progress}
+                />
+              </div>
+            )}
+          </div>
+        </CinematicCamera>
+
+        {/* Scene 7 optional WebGL 3D priority extrusion (single context, mounted ONLY here!) */}
+        {showWebGL3D && (
+          <div className="absolute inset-0 z-10">
+            <Suspense fallback={null}>
+              <BengaluruCity3D
+                geojson={bundle.geo3D}
+                layer="priority"
+                cinematic={quality === "high"}
+                skipIntro={reduced || quality !== "high"}
+                customLayerSpecs={DEMO_3D_SPECS}
+                maxExtrusionHeight={1.2}
+                baseExtrusionHeight={0.05}
+                subtleGrid
+                cameraPosition={[9.0, 10.2, 11.0]}
+                cameraTarget={[0, 0.25, 0]}
+                missingColor={MISSING_DATA_COLOR}
+                heightClass="h-full w-full"
+              />
+            </Suspense>
+          </div>
+        )}
+
+        {/* Scene 3 Signature Moment: 3 separated isometric bitmap plates + flat upright labels */}
+        {scene === 3 && (
+          <div
+            className="absolute inset-0 z-10 flex items-center justify-center gap-6 transition-opacity duration-700 pointer-events-none"
+            style={{ opacity: s3Exploded ? 1 : 0, perspective: "1400px" }}
+          >
             <div
-              className="absolute inset-0 transition-transform duration-[2200ms] ease-out"
+              className="relative w-[380px] h-[380px] sm:w-[460px] sm:h-[460px] transition-transform duration-[1500ms] ease-out"
               style={{
-                transform: s1Progress > 0.1 || reduced ? "scale(1)" : "scale(0.84)",
+                transform: `rotateX(54deg) rotateZ(${-24 + s3Orbit}deg)`,
+                transformStyle: "preserve-3d",
               }}
             >
-              <WardCanvasMap
-                geometry={bundle.geometry}
-                colors={colorMaps.neutral}
-                outlineOnly
-                outlineProgress={s1Progress}
-                transitionMs={0}
-                maxDpr={maxDpr}
-              />
+              {[
+                { label: "Population exposure", src: bundle.bitmaps.population, z: 120 },
+                { label: "Vegetation deficit", src: bundle.bitmaps.vegetation, z: 0 },
+                { label: "Surface heat", src: bundle.bitmaps.thermal, z: -120 },
+              ].map((pl) => (
+                <div
+                  key={pl.label}
+                  className="absolute inset-0 transition-transform duration-[1400ms] ease-out"
+                  style={{
+                    transform: s3Exploded ? `translateZ(${pl.z}px)` : "translateZ(0px)",
+                  }}
+                >
+                  <CachedBitmapCanvas source={pl.src} className="w-full h-full object-contain opacity-92" />
+                </div>
+              ))}
             </div>
+            <div className="hidden sm:flex flex-col gap-12 text-left pl-4">
+              <div className="flex items-center gap-3 text-[20px] font-medium text-[#7FB2D4]">
+                <span className="w-6 h-px bg-[#7FB2D4]" /> Population exposure
+              </div>
+              <div className="flex items-center gap-3 text-[20px] font-medium text-[#7DA88A]">
+                <span className="w-6 h-px bg-[#7DA88A]" /> Vegetation deficit
+              </div>
+              <div className="flex items-center gap-3 text-[20px] font-medium text-[#E09153]">
+                <span className="w-6 h-px bg-[#E09153]" /> Surface heat
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* SCENE STORYTELLING OVERLAYS (Large Keynote Typography — Zero Cards!) */}
+      <main className="flex-1 min-h-0 relative z-20 pointer-events-none">
+        {/* SCENE 1 */}
+        {scene === 1 && (
+          <div
+            className="h-full flex flex-col items-center justify-center text-center px-6 transition-opacity duration-1000"
+            style={{ opacity: s1Entered || reduced ? 1 : 0 }}
+          >
             <div
-              className="relative z-10 text-center px-6 transition-opacity duration-1000 pointer-events-none"
-              style={{ opacity: s1Progress >= 0.45 || reduced ? 1 : 0 }}
+              className="px-10 py-8"
+              style={{ background: "radial-gradient(ellipse at center, rgba(3,7,17,0.92) 0%, rgba(3,7,17,0.72) 55%, rgba(3,7,17,0) 82%)" }}
             >
               <h1
                 className="font-display font-medium tracking-[-0.03em] leading-none text-[#F1F5F9]"
-                style={{ fontSize: "clamp(3.2rem, 7.5vw, 6rem)" }}
+                style={{ fontSize: "clamp(3.4rem, 7.8vw, 6.2rem)" }}
               >
                 HEATWISE
               </h1>
               <p
-                className="text-[#CBD5E1] mt-4 font-light"
-                style={{ fontSize: "clamp(1.25rem, 2.2vw, 1.85rem)" }}
+                className="text-[#E2E8F0] mt-4 font-light"
+                style={{ fontSize: "clamp(1.3rem, 2.2vw, 1.9rem)" }}
               >
                 A cooler Bengaluru begins with better decisions.
               </p>
@@ -645,157 +768,102 @@ export default function VisualDemoPage() {
           </div>
         )}
 
-        {/* SCENE 2 — ONE CITY. DIFFERENT TEMPERATURES. */}
+        {/* SCENE 2 */}
         {scene === 2 && extremes && (
-          <div className="h-full w-full relative flex items-center">
-            <div className="absolute inset-0">
-              <WardCanvasMap
-                geometry={bundle.geometry}
-                colors={s2ShowThermal ? colorMaps.thermal : colorMaps.neutral}
-                transitionMs={tweenMs}
-                callouts={s2Callouts}
-                maxDpr={maxDpr}
-              />
-            </div>
-            <div className="relative z-10 pl-8 lg:pl-14 max-w-md pointer-events-none">
-              <div
-                className="font-display font-medium tracking-[-0.03em] leading-none text-[#F1F5F9] tabular-nums"
-                style={{ fontSize: "clamp(3.5rem, 7vw, 6rem)" }}
-              >
-                {extremes.diff.toFixed(1)}°C
-              </div>
-              <p
-                className="text-[#CBD5E1] mt-3 leading-snug"
-                style={{ fontSize: "clamp(1.2rem, 2vw, 1.7rem)" }}
-              >
-                difference across Bengaluru in the same summer.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {/* SCENE 3 — HEAT IS ONLY PART OF THE PROBLEM (SIGNATURE MOMENT 1) */}
-        {scene === 3 && extremes && (
-          <div className="h-full w-full relative flex flex-col items-center justify-center px-6 py-4">
-            <div className="text-center mb-3 z-20">
-              <h2
-                className="font-display font-medium tracking-[-0.025em] leading-tight text-[#F1F5F9]"
-                style={{ fontSize: "clamp(2rem, 4vw, 3.6rem)" }}
-              >
-                Heat is only part of the problem.
-              </h2>
-              <p
-                className="text-[#CBD5E1]/85 mt-1"
-                style={{ fontSize: "clamp(1.05rem, 1.6vw, 1.4rem)" }}
-              >
-                {s3Exploded
-                  ? "Three aligned layers reveal where heat meets people."
-                  : "Kaveripura is hottest (40.8°C) · HAL Airport repeats most · Padarayanapura ranks #1."}
-              </p>
-            </div>
-
-            {/* Aligned CSS 3D exploded layer stack (ZERO extra WebGL contexts!) */}
-            <div
-              className="relative w-full max-w-[920px] h-[380px] sm:h-[440px] flex items-center justify-center"
-              style={{ perspective: "1200px" }}
-            >
-              {[
-                { key: "pop", label: "Population exposure", color: colorMaps.population, shift: -185, z: 3 },
-                { key: "veg", label: "Vegetation deficit", color: colorMaps.vegetation, shift: 0, z: 2 },
-                { key: "heat", label: "Surface heat", color: colorMaps.thermal, shift: 185, z: 1 },
-              ].map((layer) => (
-                <div
-                  key={layer.key}
-                  className="absolute w-[310px] h-[310px] sm:w-[370px] sm:h-[370px] transition-transform duration-[1400ms] ease-out"
-                  style={{
-                    zIndex: layer.z,
-                    transform: s3Exploded
-                      ? `translateX(${layer.shift}px) rotateX(48deg) rotateZ(-22deg)`
-                      : `translateX(0px) rotateX(0deg) rotateZ(0deg)`,
-                    opacity: !s3Exploded && layer.key !== "heat" ? 0.35 : 0.96,
-                  }}
-                >
-                  <WardCanvasMap
-                    geometry={bundle.geometry}
-                    colors={layer.color}
-                    transitionMs={0}
-                    maxDpr={1}
-                    strokeColor="rgba(148,163,184,0.28)"
-                    callouts={
-                      !s3Exploded && layer.key === "heat"
-                        ? [
-                            { wardId: 138, label: "Kaveripura · 40.8°C", sublabel: "Hottest", color: "#E07A5F", align: "right" },
-                            { wardId: 153, label: "Padarayanapura", sublabel: "Rank #1 priority", color: "#54D6F5", align: "left" },
-                          ]
-                        : []
-                    }
-                  />
-                  {s3Exploded && (
-                    <div
-                      className="absolute -bottom-8 left-1/2 -translate-x-1/2 whitespace-nowrap text-[#F1F5F9] font-medium"
-                      style={{ fontSize: "18px" }}
-                    >
-                      {layer.label}
-                    </div>
-                  )}
+          <div className="h-full flex flex-col justify-between p-10 lg:p-16">
+            <div className="pt-6">
+              {s2Focus === "kaveripura" ? (
+                <div>
+                  <div className="font-display font-medium text-[#F97316] tabular-nums leading-none" style={{ fontSize: "clamp(3.2rem, 6.5vw, 5.4rem)" }}>
+                    {extremes.hottest.lst_c_mean?.toFixed(1)}°C
+                  </div>
+                  <div className="text-[24px] text-[#F1F5F9] mt-2">{extremes.hottest.ward_name} — warmest ward</div>
                 </div>
+              ) : s2Focus === "ulsoor" ? (
+                <div>
+                  <div className="font-display font-medium text-[#54D6F5] tabular-nums leading-none" style={{ fontSize: "clamp(3.2rem, 6.5vw, 5.4rem)" }}>
+                    {extremes.coolest.lst_c_mean?.toFixed(1)}°C
+                  </div>
+                  <div className="text-[24px] text-[#F1F5F9] mt-2">{extremes.coolest.ward_name} — coolest ward</div>
+                </div>
+              ) : (
+                <div>
+                  <div className="font-display font-medium text-[#F1F5F9] tabular-nums leading-none" style={{ fontSize: "clamp(3.6rem, 7vw, 6rem)" }}>
+                    {extremes.diff.toFixed(1)}°C
+                  </div>
+                  <div className="text-[24px] text-[#CBD5E1] mt-2">difference across the same summer</div>
+                </div>
+              )}
+            </div>
+
+            <div className="flex gap-4 pointer-events-auto">
+              {(["city", "kaveripura", "ulsoor", "gap"] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setS2Focus(k)}
+                  className={`text-[15px] border-b-2 pb-0.5 capitalize transition-colors ${
+                    s2Focus === k ? "border-[#54D6F5] text-[#F1F5F9]" : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
+                  }`}
+                >
+                  {k === "gap" ? "Compare gap" : k === "city" ? "Full city" : k}
+                </button>
               ))}
             </div>
-
-            <button
-              type="button"
-              onClick={() => setS3Exploded((e) => !e)}
-              className="mt-4 text-[15px] text-[#54D6F5] hover:underline z-20"
-            >
-              {s3Exploded ? "Converge layers" : "Separate layers"}
-            </button>
           </div>
         )}
 
-        {/* SCENE 4 — OBSERVING THE CITY */}
-        {scene === 4 && (
-          <div className="h-full w-full relative flex items-center justify-center px-8">
-            <div className="absolute inset-0 opacity-65">
-              <WardCanvasMap
-                geometry={bundle.geometry}
-                colors={
-                  s4Step >= 5
-                    ? colorMaps.priority
-                    : s4Step >= 3
-                      ? colorMaps.population
-                      : s4Step >= 2
-                        ? colorMaps.vegetation
-                        : s4Step >= 1
-                          ? colorMaps.thermal
-                          : colorMaps.neutral
-                }
-                transitionMs={tweenMs}
-                maxDpr={maxDpr}
-              />
+        {/* SCENE 3 */}
+        {scene === 3 && (
+          <div className="h-full flex flex-col justify-between items-center text-center p-10">
+            <h2
+              className="font-display font-medium tracking-[-0.025em] text-[#F1F5F9] pt-4"
+              style={{ fontSize: "clamp(2.2rem, 4.2vw, 3.8rem)" }}
+            >
+              Heat is only part of the problem.
+            </h2>
+            <div className="flex flex-col items-center gap-3">
+              <p className="text-[20px] sm:text-[24px] text-[#CBD5E1]">
+                {s3Exploded
+                  ? "Three aligned layers reveal where heat meets people."
+                  : "The hottest neighbourhood is not always priority #1."}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setS3Exploded((e) => !e);
+                  setS3Orbit((o) => (o === 0 ? 14 : 0));
+                }}
+                className="pointer-events-auto text-[15px] text-[#54D6F5] hover:underline"
+              >
+                {s3Exploded ? "Converge layers" : "Separate layers"}
+              </button>
             </div>
+          </div>
+        )}
 
-            <div className="relative z-10 w-full max-w-[1160px] flex flex-col gap-6 pointer-events-none">
+        {/* SCENE 4 */}
+        {scene === 4 && (
+          <div
+            className="h-full flex flex-col justify-center px-10 lg:px-20"
+            style={{ background: "linear-gradient(90deg, rgba(3,7,17,0.92) 0%, rgba(3,7,17,0.72) 48%, rgba(3,7,17,0) 78%)" }}
+          >
+            <div className="max-w-xl">
               <h2
                 className="font-display font-medium tracking-[-0.025em] leading-tight text-[#F1F5F9]"
-                style={{ fontSize: "clamp(2.2rem, 4.5vw, 4rem)" }}
+                style={{ fontSize: "clamp(2.4rem, 4.6vw, 4rem)" }}
               >
-                Seven public sources.<br />One city model.
+                One unified city model.
               </h2>
-
-              <div className="flex flex-wrap gap-x-8 gap-y-4 pt-2 max-w-3xl">
+              <div className="flex flex-col gap-4 mt-8">
                 {DATA_INTEGRATION_LAYERS.map((d, i) => (
                   <div
                     key={d.label}
-                    className="transition-all duration-700"
-                    style={{
-                      opacity: i < s4Step ? 1 : 0,
-                      transform: i < s4Step ? "translateY(0)" : "translateY(14px)",
-                    }}
+                    className="flex items-baseline gap-4 transition-all duration-700"
+                    style={{ opacity: i < s4Step ? 1 : 0, transform: i < s4Step ? "translateX(0)" : "translateX(-14px)" }}
                   >
-                    <div className="text-[22px] sm:text-[26px] font-display font-medium text-[#F1F5F9]">
-                      {d.label}
-                    </div>
-                    <div className="text-[16px] text-[#54D6F5]">{d.source}</div>
+                    <span className="text-[24px] font-display font-medium text-[#F1F5F9]">{d.label}</span>
+                    <span className="text-[16px] text-[#54D6F5]">{d.source}</span>
                   </div>
                 ))}
               </div>
@@ -803,267 +871,155 @@ export default function VisualDemoPage() {
           </div>
         )}
 
-        {/* SCENE 5 — FIVE SUMMERS */}
+        {/* SCENE 5 */}
         {scene === 5 && (
-          <div className="h-full w-full relative flex items-center">
-            <div className="absolute inset-0">
-              <WardCanvasMap
-                geometry={bundle.geometry}
-                colors={s5Hotspots ? colorMaps.hotspot : colorMaps.byYear[s5Year]}
-                transitionMs={tweenMs}
-                maxDpr={maxDpr}
-              />
-            </div>
-            <div className="relative z-10 pl-8 lg:pl-14 max-w-md flex flex-col gap-3">
+          <div className="h-full flex flex-col justify-between p-10 lg:p-16">
+            <div className="pt-4">
               <div
                 className="font-display font-medium tracking-[-0.03em] leading-none text-[#F1F5F9] tabular-nums"
-                style={{ fontSize: "clamp(3.6rem, 7.5vw, 6.2rem)" }}
+                style={{ fontSize: "clamp(3.8rem, 8vw, 6.4rem)" }}
               >
-                {s5Hotspots ? "31" : s5Year}
+                {s5Hotspots ? "31 scenes" : s5Year}
               </div>
-              <p
-                className="text-[#CBD5E1] leading-snug"
-                style={{ fontSize: "clamp(1.15rem, 1.9vw, 1.6rem)" }}
-              >
+              <p className="text-[22px] text-[#CBD5E1] mt-2 max-w-lg">
                 {s5Hotspots
-                  ? "clear summer scenes reveal neighbourhoods that overheat year after year."
-                  : "March–May surface heat observations across Bengaluru."}
+                  ? "Where extreme heat returns summer after summer."
+                  : "Visual transition between annual summer observations."}
               </p>
-              {!s5Hotspots && quality !== "low" && (
-                <p className="text-[14px] text-[#94A3B8]">
-                  Colour fades between annual observations are visual transitions only.
-                </p>
-              )}
-              <div className="flex flex-wrap gap-2 pt-2">
-                {[2022, 2023, 2024, 2025, 2026].map((yr) => (
-                  <button
-                    key={yr}
-                    type="button"
-                    onClick={() => {
-                      setS5Hotspots(false);
-                      setS5Year(yr);
-                    }}
-                    className={`px-3 py-1 text-[16px] tabular-nums border-b-2 transition-colors ${
-                      !s5Hotspots && s5Year === yr
-                        ? "border-[#54D6F5] text-[#F1F5F9]"
-                        : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
-                    }`}
-                  >
-                    {yr}
-                  </button>
-                ))}
+            </div>
+            <div className="flex flex-wrap gap-4 pointer-events-auto">
+              {[2022, 2023, 2024, 2025, 2026].map((yr) => (
                 <button
+                  key={yr}
                   type="button"
-                  onClick={() => setS5Hotspots((h) => !h)}
-                  className={`ml-2 px-3 py-1 text-[16px] border-b-2 transition-colors ${
-                    s5Hotspots
-                      ? "border-[#C97A40] text-[#F1F5F9]"
-                      : "border-transparent text-[#C97A40] hover:text-[#F1F5F9]"
+                  onClick={() => { setS5Hotspots(false); setS5Year(yr); }}
+                  className={`text-[18px] pb-0.5 border-b-2 tabular-nums ${
+                    !s5Hotspots && s5Year === yr ? "border-[#54D6F5] text-[#F1F5F9]" : "border-transparent text-[#94A3B8] hover:text-[#F1F5F9]"
                   }`}
                 >
-                  Persistent hotspots
+                  {yr}
                 </button>
-              </div>
+              ))}
+              <button
+                type="button"
+                onClick={() => setS5Hotspots((h) => !h)}
+                className={`ml-3 text-[18px] pb-0.5 border-b-2 ${
+                  s5Hotspots ? "border-[#C97A40] text-[#F1F5F9]" : "border-transparent text-[#C97A40]"
+                }`}
+              >
+                Persistent hotspots
+              </button>
             </div>
           </div>
         )}
 
-        {/* SCENE 6 — CAN WE TRUST THE DATA? */}
+        {/* SCENE 6 */}
         {scene === 6 && (
-          <div className="h-full w-full flex items-center justify-center px-8 lg:px-14">
-            <div className="w-full max-w-[1280px] grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-10 items-center">
-              <div className="flex items-center justify-center h-[360px] sm:h-[420px]">
+          <div className="h-full flex items-center justify-center px-8 lg:px-16">
+            <div className="w-full max-w-[1260px] grid grid-cols-1 lg:grid-cols-[1.05fr_1fr] gap-12 items-center">
+              <div className="h-[360px] sm:h-[420px] flex items-center justify-center">
                 <AnimatedModisScatter points={modisScatter} progress={Math.min(1, s6Stage / 2)} />
               </div>
               <div className="flex flex-col gap-6">
-                <h2
-                  className="font-display font-medium tracking-[-0.025em] leading-tight text-[#F1F5F9]"
-                  style={{ fontSize: "clamp(2rem, 3.8vw, 3.4rem)" }}
-                >
-                  Independent cross-check.
+                <h2 className="font-display font-medium tracking-[-0.025em] leading-tight text-[#F1F5F9]" style={{ fontSize: "clamp(2.2rem, 4vw, 3.6rem)" }}>
+                  Can we trust the data?
                 </h2>
                 <div className="grid grid-cols-2 gap-x-8 gap-y-5 tabular-nums">
-                  <div className="transition-opacity duration-500" style={{ opacity: s6Stage >= 1 ? 1 : 0.15 }}>
-                    <div className="font-display text-[40px] sm:text-[52px] leading-none text-[#54D6F5]">
-                      {Number(modisM.pearson_r ?? 0.683).toFixed(2)}
-                    </div>
+                  <div className="transition-opacity duration-500" style={{ opacity: s6Stage >= 1 ? 1 : 0.1 }}>
+                    <div className="font-display text-[48px] leading-none text-[#54D6F5]">{Number(modisM.pearson_r ?? 0.683).toFixed(2)}</div>
                     <div className="text-[16px] text-[#CBD5E1] mt-1">spatial correlation</div>
                   </div>
-                  <div className="transition-opacity duration-500" style={{ opacity: s6Stage >= 2 ? 1 : 0.15 }}>
-                    <div className="font-display text-[40px] sm:text-[52px] leading-none text-[#E28A78]">
-                      +{Number(modisM.bias ?? 6.543).toFixed(2)}°C
-                    </div>
+                  <div className="transition-opacity duration-500" style={{ opacity: s6Stage >= 2 ? 1 : 0.1 }}>
+                    <div className="font-display text-[48px] leading-none text-[#E28A78]">+{Number(modisM.bias ?? 6.543).toFixed(2)}°C</div>
                     <div className="text-[16px] text-[#CBD5E1] mt-1">systematic offset</div>
                   </div>
-                  <div className="transition-opacity duration-500" style={{ opacity: s6Stage >= 3 ? 1 : 0.15 }}>
-                    <div className="font-display text-[36px] sm:text-[44px] leading-none text-[#F1F5F9]">
-                      2,382
-                    </div>
+                  <div className="transition-opacity duration-500" style={{ opacity: s6Stage >= 3 ? 1 : 0.1 }}>
+                    <div className="font-display text-[42px] leading-none text-[#F1F5F9]">2,382</div>
                     <div className="text-[16px] text-[#CBD5E1] mt-1">matched pixels · 7 dates</div>
                   </div>
-                  <div className="transition-opacity duration-500" style={{ opacity: s6Stage >= 3 ? 1 : 0.15 }}>
-                    <div className="font-display text-[36px] sm:text-[44px] leading-none text-[#7DA88A]">
-                      25 / 25
-                    </div>
+                  <div className="transition-opacity duration-500" style={{ opacity: s6Stage >= 3 ? 1 : 0.1 }}>
+                    <div className="font-display text-[42px] leading-none text-[#7DA88A]">25 / 25</div>
                     <div className="text-[16px] text-[#CBD5E1] mt-1">automated checks</div>
                   </div>
                 </div>
-                <p className="text-[17px] text-[#CBD5E1]/85 leading-snug">
-                  Correlation does not mean absolute accuracy. MODIS is not ground truth, and manual field verification remains pending.
+                <p className="text-[18px] text-[#CBD5E1]/85 leading-snug">
+                  Correlation is not absolute accuracy. Field checks remain pending.
                 </p>
               </div>
             </div>
           </div>
         )}
 
-        {/* SCENE 7 — TURNING EVIDENCE INTO PRIORITY (SIGNATURE MOMENT 2) */}
+        {/* SCENE 7 */}
         {scene === 7 && (
-          <div className="h-full w-full relative flex items-center">
-            <div className="absolute inset-0">
-              {s7Mode === "3d" && quality !== "low" ? (
-                <Suspense fallback={<div className="h-full w-full bg-[#030711]" />}>
-                  <BengaluruCity3D
-                    geojson={bundle.geo3D}
-                    layer="priority"
-                    cinematic={quality === "high"}
-                    skipIntro={reduced || quality !== "high"}
-                    customLayerSpecs={DEMO_3D_SPECS}
-                    maxExtrusionHeight={1.15}
-                    baseExtrusionHeight={0.05}
-                    subtleGrid
-                    cameraPosition={[9.2, 10.6, 11.4]}
-                    cameraTarget={[0, 0.25, 0]}
-                    missingColor={MISSING_DATA_COLOR}
-                    heightClass="h-full w-full"
-                  />
-                </Suspense>
-              ) : (
-                <WardCanvasMap
-                  geometry={bundle.geometry}
-                  colors={colorMaps.priority}
-                  transitionMs={tweenMs}
-                  maxDpr={maxDpr}
-                  callouts={[
-                    { wardId: 153, label: "Padarayanapura · 97.0", color: "#54D6F5", align: "left" },
-                    { wardId: 53, label: "Vrisabhavathi Nagar · 95.1", color: "#E07A5F", align: "right" },
-                  ]}
-                />
-              )}
-            </div>
-
-            <div className="relative z-10 pl-8 lg:pl-14 max-w-sm flex flex-col gap-5">
-              <h2
-                className="font-display font-medium tracking-[-0.025em] leading-tight text-[#F1F5F9]"
-                style={{ fontSize: "clamp(2rem, 3.6vw, 3.1rem)" }}
-              >
-                From evidence to priority.
+          <div className="h-full flex flex-col justify-between p-10 lg:p-16">
+            <div className="pt-4 max-w-sm flex flex-col gap-4">
+              <h2 className="font-display font-medium tracking-[-0.025em] leading-tight text-[#F1F5F9]" style={{ fontSize: "clamp(2rem, 3.6vw, 3.1rem)" }}>
+                Turning evidence into priority.
               </h2>
-              <div className="flex flex-col gap-3.5 text-[20px]">
-                <div className="flex justify-between items-baseline border-b border-[#C85A32]/60 pb-1">
-                  <span className="text-[#CBD5E1]">Heat hazard</span>
-                  <span className="font-display font-medium text-[#F1F5F9] text-[28px]">45%</span>
-                </div>
-                <div className="flex justify-between items-baseline border-b border-[#4E8A63]/60 pb-1">
-                  <span className="text-[#CBD5E1]">Vegetation deficit</span>
-                  <span className="font-display font-medium text-[#F1F5F9] text-[28px]">25%</span>
-                </div>
-                <div className="flex justify-between items-baseline border-b border-[#6FA8C8]/60 pb-1">
-                  <span className="text-[#CBD5E1]">Population exposure</span>
-                  <span className="font-display font-medium text-[#F1F5F9] text-[28px]">30%</span>
-                </div>
+              <div className="flex flex-col gap-2 text-[22px] tabular-nums">
+                <div className="flex justify-between"><span className="text-[#E09153]">Heat hazard</span><span>45%</span></div>
+                <div className="flex justify-between"><span className="text-[#7DA88A]">Vegetation deficit</span><span>25%</span></div>
+                <div className="flex justify-between"><span className="text-[#7FB2D4]">Population exposure</span><span>30%</span></div>
               </div>
-              {quality !== "low" && (
-                <button
-                  type="button"
-                  onClick={() => setS7Mode((m) => (m === "3d" ? "weights" : "3d"))}
-                  className="self-start text-[15px] text-[#54D6F5] hover:underline"
-                >
-                  {s7Mode === "3d" ? "Show flat priority map" : "Elevate to 3D model"}
-                </button>
-              )}
-              <p className="text-[14px] text-[#94A3B8]">
-                {s7Mode === "3d" && quality !== "low"
-                  ? "Height represents priority score, not buildings."
-                  : "All 225 wards scored from 0 to 100."}
+              <p className="text-[15px] text-[#CBD5E1]/80">
+                {showWebGL3D ? "Height shows priority score, not buildings." : "Weighted across all 225 wards."}
               </p>
             </div>
-          </div>
-        )}
-
-        {/* SCENE 8 — INSIDE A NEIGHBOURHOOD (Smooth Canvas zoom into Padarayanapura!) */}
-        {scene === 8 && extremes?.pad && (
-          <div className="h-full w-full relative flex items-center">
-            <div className="absolute inset-0">
-              <WardCanvasMap
-                geometry={bundle.geometry}
-                colors={colorMaps.priority}
-                focusWardId={153}
-                focusPadding={3.2}
-                dimOthersAlpha={0.14}
-                highlightStroke="#54D6F5"
-                transitionMs={tweenMs}
-                maxDpr={maxDpr}
-              />
-            </div>
-
-            <div className="relative z-10 w-full h-full flex flex-col justify-between p-8 lg:p-14 pointer-events-none">
-              <div>
-                <h2
-                  className="font-display font-medium tracking-[-0.03em] leading-none text-[#F1F5F9]"
-                  style={{ fontSize: "clamp(2.4rem, 5vw, 4.4rem)" }}
-                >
-                  Padarayanapura
-                </h2>
-                <p className="text-[22px] text-[#54D6F5] mt-2">
-                  Rank #1 of 225 wards
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 max-w-4xl tabular-nums">
-                <div>
-                  <div className="font-display text-[36px] sm:text-[50px] leading-none text-[#F1F5F9]">
-                    {extremes.pad.priority_score?.toFixed(1)}
-                  </div>
-                  <div className="text-[16px] text-[#CBD5E1] mt-1">priority score</div>
-                </div>
-                <div>
-                  <div className="font-display text-[36px] sm:text-[50px] leading-none text-[#E09153]">
-                    {extremes.pad.lst_c_mean?.toFixed(1)}°C
-                  </div>
-                  <div className="text-[16px] text-[#CBD5E1] mt-1">surface temp.</div>
-                </div>
-                <div>
-                  <div className="font-display text-[36px] sm:text-[50px] leading-none text-[#7FB2D4]">
-                    102k
-                  </div>
-                  <div className="text-[16px] text-[#CBD5E1] mt-1">residents / km²</div>
-                </div>
-                <div>
-                  <div className="font-display text-[36px] sm:text-[50px] leading-none text-[#7DA88A]">
-                    {extremes.pad.ndvi_primary?.toFixed(2)}
-                  </div>
-                  <div className="text-[16px] text-[#CBD5E1] mt-1">vegetation index</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* SCENE 9 — DIFFERENT PLACES NEED DIFFERENT SOLUTIONS */}
-        {scene === 9 && (
-          <div className="h-full w-full grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] items-center px-8 lg:px-14 gap-8">
-            <div className="flex flex-col gap-6">
-              <h2
-                className="font-display font-medium tracking-[-0.025em] leading-tight text-[#F1F5F9]"
-                style={{ fontSize: "clamp(2rem, 3.6vw, 3.2rem)" }}
+            {quality !== "low" && (
+              <button
+                type="button"
+                onClick={() => setS7Elevated((e) => !e)}
+                className="self-start pointer-events-auto text-[15px] text-[#54D6F5] hover:underline"
               >
+                {s7Elevated ? "Return to flat map" : "Elevate to 3D city"}
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* SCENE 8 */}
+        {scene === 8 && extremes?.pad && (
+          <div className="h-full flex flex-col justify-between p-10 lg:p-16">
+            <div className="pt-4">
+              <h2 className="font-display font-medium tracking-[-0.03em] leading-none text-[#F1F5F9]" style={{ fontSize: "clamp(2.6rem, 5.2vw, 4.6rem)" }}>
+                Padarayanapura
+              </h2>
+              <p className="text-[22px] text-[#54D6F5] mt-2">Priority #1 of 225 wards</p>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-8 max-w-4xl tabular-nums">
+              <div>
+                <div className="font-display text-[44px] sm:text-[56px] leading-none text-[#F1F5F9]">{extremes.pad.priority_score?.toFixed(1)}</div>
+                <div className="text-[16px] text-[#CBD5E1] mt-1">priority score</div>
+              </div>
+              <div>
+                <div className="font-display text-[44px] sm:text-[56px] leading-none text-[#E09153]">{extremes.pad.lst_c_mean?.toFixed(1)}°C</div>
+                <div className="text-[16px] text-[#CBD5E1] mt-1">surface temp.</div>
+              </div>
+              <div>
+                <div className="font-display text-[44px] sm:text-[56px] leading-none text-[#7FB2D4]">102k</div>
+                <div className="text-[16px] text-[#CBD5E1] mt-1">residents / km²</div>
+              </div>
+              <div>
+                <div className="font-display text-[44px] sm:text-[56px] leading-none text-[#7DA88A]">{extremes.pad.ndvi_primary?.toFixed(2)}</div>
+                <div className="text-[16px] text-[#CBD5E1] mt-1">vegetation index</div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* SCENE 9 */}
+        {scene === 9 && (
+          <div className="h-full flex items-center justify-end px-8 lg:px-16">
+            <div className="w-full max-w-lg flex flex-col gap-6 pointer-events-auto">
+              <h2 className="font-display font-medium tracking-[-0.025em] leading-tight text-[#F1F5F9]" style={{ fontSize: "clamp(2rem, 3.6vw, 3.2rem)" }}>
                 Different places need different solutions.
               </h2>
               <div className="grid grid-cols-3 gap-4">
                 {[
                   { key: "cool_roofs" as const, label: "Reflective roofs", El: ReflectiveRoofsSVG },
                   { key: "urban_tree_planting" as const, label: "Tree-lined streets", El: TreeLinedStreetsSVG },
-                  { key: "cool_pavements" as const, label: "Cool road surfaces", El: CoolRoadSurfacesSVG },
+                  { key: "cool_pavements" as const, label: "Cool roads", El: CoolRoadSurfacesSVG },
                 ].map(({ key, label, El }) => {
                   const active = s9Key === key;
                   return (
@@ -1081,78 +1037,51 @@ export default function VisualDemoPage() {
                   );
                 })}
               </div>
-              <p className="text-[15px] text-[#94A3B8]">
-                Plus four more options: {OTHER_4_IVS.join(" · ")}.
-              </p>
-              <p className="text-[14px] text-[#94A3B8]">
-                Suitability maps show contextual fit — not measured °C cooling predictions.
-              </p>
-            </div>
-            <div className="h-[360px] lg:h-[520px]">
-              <WardCanvasMap
-                geometry={bundle.geometry}
-                colors={colorMaps.byIv[s9Key]}
-                transitionMs={tweenMs}
-                maxDpr={maxDpr}
-              />
+              <p className="text-[15px] text-[#94A3B8]">Also evaluated: {OTHER_4_IVS.join(" · ")}.</p>
             </div>
           </div>
         )}
 
-        {/* SCENE 10 — THE ₹100 CRORE QUESTION */}
+        {/* SCENE 10 */}
         {scene === 10 && (
-          <div className="h-full w-full flex flex-col justify-center items-center text-center px-8 gap-8">
+          <div className="h-full flex flex-col items-center justify-center text-center px-8 gap-10">
             <h2
-              className="font-display font-medium tracking-[-0.03em] leading-[1.05] text-[#F1F5F9]"
-              style={{ fontSize: "clamp(3rem, 6.8vw, 5.8rem)" }}
+              className="font-display font-medium tracking-[-0.03em] leading-[1.04] text-[#F1F5F9]"
+              style={{ fontSize: "clamp(3.2rem, 7vw, 6rem)" }}
             >
               ₹100 crore.<br />Where should it go?
             </h2>
-            <div className="flex flex-wrap justify-center gap-10 pt-4 text-[20px] sm:text-[24px]">
+            <div className="flex flex-wrap justify-center gap-12 tabular-nums">
               <div className="transition-opacity duration-500" style={{ opacity: s10Step >= 1 ? 1 : 0 }}>
-                <span className="text-[#54D6F5] font-display font-medium text-[32px]">10%</span>
-                <span className="block text-[#CBD5E1] text-[16px]">max per ward</span>
+                <div className="font-display text-[36px] text-[#54D6F5]">10%</div>
+                <div className="text-[18px] text-[#CBD5E1]">max per ward</div>
               </div>
               <div className="transition-opacity duration-500" style={{ opacity: s10Step >= 2 ? 1 : 0 }}>
-                <span className="text-[#54D6F5] font-display font-medium text-[32px]">≥ 20 wards</span>
-                <span className="block text-[#CBD5E1] text-[16px]">minimum coverage</span>
+                <div className="font-display text-[36px] text-[#54D6F5]">≥ 20</div>
+                <div className="text-[18px] text-[#CBD5E1]">wards covered</div>
               </div>
               <div className="transition-opacity duration-500" style={{ opacity: s10Step >= 3 ? 1 : 0 }}>
-                <span className="text-[#54D6F5] font-display font-medium text-[32px]">7 actions</span>
-                <span className="block text-[#CBD5E1] text-[16px]">illustrative costs</span>
+                <div className="font-display text-[36px] text-[#54D6F5]">7</div>
+                <div className="text-[18px] text-[#CBD5E1]">eligible actions</div>
               </div>
             </div>
           </div>
         )}
 
-        {/* SCENE 11 — OPTIMISING BENGALURU (SIGNATURE MOMENT 3) */}
+        {/* SCENE 11 */}
         {scene === 11 && (
-          <div className="h-full w-full grid grid-cols-1 lg:grid-cols-[1.2fr_1fr] items-center px-8 lg:px-14 gap-8">
-            <div className="h-[360px] lg:h-[560px]">
-              <WardCanvasMap
-                geometry={bundle.geometry}
-                colors={colorMaps.optColors}
-                revealOrder={colorMaps.optOrder}
-                revealProgress={s11Progress}
-                transitionMs={0}
-                maxDpr={maxDpr}
-              />
-            </div>
-            <div className="flex flex-col gap-6">
+          <div className="h-full flex items-center justify-end px-8 lg:px-16">
+            <div className="w-full max-w-md flex flex-col gap-6">
               <div>
-                <div
-                  className="font-display font-medium leading-none text-[#54D6F5] tabular-nums"
-                  style={{ fontSize: "clamp(2.8rem, 5vw, 4.4rem)" }}
-                >
+                <div className="font-display font-medium leading-none text-[#54D6F5] tabular-nums" style={{ fontSize: "clamp(3rem, 5.5vw, 4.8rem)" }}>
                   ₹{(100 * s11Progress).toFixed(1)} Cr
                 </div>
-                <div className="text-[20px] text-[#CBD5E1] mt-2 tabular-nums">
+                <div className="text-[22px] text-[#CBD5E1] mt-2 tabular-nums">
                   {Math.round((bundle.opt100.selected_ward_count ?? 55) * s11Progress)} wards ·{" "}
                   {Math.round((bundle.opt100.selected_action_count ?? 106) * s11Progress)} projects
                 </div>
               </div>
-
-              <div className="flex flex-col gap-3.5 pt-2">
+              <div className="flex flex-col gap-3.5">
                 {optByType.map((b) => (
                   <div key={b.key} className="flex flex-col gap-1">
                     <div className="flex justify-between text-[16px] tabular-nums">
@@ -1160,34 +1089,26 @@ export default function VisualDemoPage() {
                       <span className="text-[#F1F5F9]">₹{(b.cr * s11Progress).toFixed(1)} Cr</span>
                     </div>
                     <div className="h-2.5 bg-slate-800/90 overflow-hidden">
-                      <div
-                        className="h-full bg-[#54D6F5] transition-all duration-200"
-                        style={{ width: `${(b.cr / maxSpendCr) * 100 * s11Progress}%` }}
-                      />
+                      <div className="h-full bg-[#54D6F5] transition-all duration-150" style={{ width: `${(b.cr / maxSpendCr) * 100 * s11Progress}%` }} />
                     </div>
                   </div>
                 ))}
               </div>
               <p className="text-[14px] text-[#94A3B8]">
-                Progressive reveal of the verified precomputed ₹100 Cr allocation (illustrative costs).
+                Verified precomputed allocation (illustrative costs).
               </p>
             </div>
           </div>
         )}
 
-        {/* SCENE 12 — THE COMPLETE SYSTEM & CREDITS */}
+        {/* SCENE 12 — CREDITS ONLY HERE */}
         {scene === 12 && (
-          <div className="h-full w-full relative flex items-center justify-center px-8">
-            <div className="absolute inset-0 opacity-35">
-              <WardCanvasMap
-                geometry={bundle.geometry}
-                colors={colorMaps.priority}
-                transitionMs={0}
-                maxDpr={maxDpr}
-              />
-            </div>
-            <div className="relative z-10 max-w-4xl text-center flex flex-col items-center gap-7">
-              <div className="flex flex-wrap justify-center items-center gap-3 text-[18px] sm:text-[22px] text-[#54D6F5]">
+          <div className="h-full w-full flex flex-col items-center justify-center text-center px-8 gap-8">
+            <div
+              className="max-w-5xl px-8 py-8 flex flex-col items-center gap-7"
+              style={{ background: "radial-gradient(ellipse at center, rgba(3,7,17,0.88) 0%, rgba(3,7,17,0.5) 55%, rgba(3,7,17,0) 80%)" }}
+            >
+              <div className="flex flex-wrap justify-center items-center gap-3 text-[20px] sm:text-[24px] text-[#54D6F5]">
                 {WORKFLOW_WORDS.map((w, i) => (
                   <span key={w} className="inline-flex items-center gap-3">
                     <span>{w}</span>
@@ -1196,55 +1117,44 @@ export default function VisualDemoPage() {
                 ))}
               </div>
               <h2
-                className="font-display font-medium tracking-[-0.03em] leading-[1.08] text-[#F1F5F9]"
-                style={{ fontSize: "clamp(2.2rem, 4.8vw, 4.2rem)" }}
+                className="font-display font-medium tracking-[-0.03em] leading-[1.1] text-[#F1F5F9] max-w-5xl"
+                style={{ fontSize: "clamp(2.2rem, 4.3vw, 3.8rem)" }}
               >
-                From identifying urban heat<br />to deciding what to do about it.
+                <span className="sm:whitespace-nowrap">From identifying urban heat</span>
+                <br />
+                <span className="sm:whitespace-nowrap">to deciding what to do about it.</span>
               </h2>
-
-              <div className="pt-6 border-t border-slate-700/70 flex flex-col items-center gap-1.5 text-[16px] text-[#CBD5E1]">
+              <div className="pt-6 border-t border-slate-700/70 flex flex-col items-center gap-1.5 text-[16px] text-[#E2E8F0]">
                 <div className="flex flex-wrap justify-center gap-x-6 gap-y-1">
                   {TEAM_CREDITS.map((name) => (
                     <span key={name}>{name}</span>
                   ))}
                 </div>
-                <div className="text-[14px] text-[#94A3B8]">
-                  Batch 13 | CSE7 · Guided by Dr Ravi Kumar BN, Associate Professor
-                </div>
-                <div className="text-[14px] text-[#94A3B8]">
-                  BMS Institute of Technology and Management
-                </div>
+                <div className="text-[14px] text-[#94A3B8]">Batch 13 | CSE7 · Guided by Dr Ravi Kumar BN, Associate Professor</div>
+                <div className="text-[14px] text-[#94A3B8]">BMS Institute of Technology and Management</div>
               </div>
             </div>
           </div>
         )}
       </main>
 
-      {/* Discreet Bottom Control Bar (no presenter names!) */}
-      <footer className="h-11 shrink-0 px-5 flex items-center justify-between gap-4 bg-[#030711]/90 z-30 border-t border-slate-800/40 opacity-80 hover:opacity-100 transition-opacity">
+      {/* DISCREET BOTTOM CONTROLS */}
+      <footer className="h-11 shrink-0 px-5 flex items-center justify-between gap-4 bg-[#030711]/70 z-40 opacity-50 hover:opacity-100 transition-opacity">
         <div className="flex items-center gap-2">
           <button type="button" onClick={goPrev} disabled={scene <= 1} aria-label="Previous scene" className="p-1.5 text-[#CBD5E1] hover:text-[#54D6F5] disabled:opacity-30">
             <ChevronLeft className="w-4 h-4" />
           </button>
-          <span className="text-[12px] text-[#94A3B8] tabular-nums">
-            {String(scene).padStart(2, "0")} / 12
-          </span>
           <button type="button" onClick={goNext} disabled={scene >= 12} aria-label="Next scene" className="p-1.5 text-[#CBD5E1] hover:text-[#54D6F5] disabled:opacity-30">
             <ChevronRight className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="flex-1 max-w-sm h-0.5 bg-slate-800 overflow-hidden">
+        <div className="flex-1 max-w-xs h-0.5 bg-slate-800 overflow-hidden">
           <div className="h-full bg-[#54D6F5] transition-all duration-300" style={{ width: `${(scene / 12) * 100}%` }} />
         </div>
 
         <div className="flex items-center gap-1.5 text-[12px] relative">
-          <button
-            type="button"
-            onClick={() => setQualityMenuOpen((o) => !o)}
-            title="Rendering quality"
-            className="inline-flex items-center gap-1 px-2 py-1 text-[#94A3B8] hover:text-[#F1F5F9]"
-          >
+          <button type="button" onClick={() => setQualityMenuOpen((o) => !o)} title="Rendering quality" className="inline-flex items-center gap-1 px-2 py-1 text-[#94A3B8] hover:text-[#F1F5F9]">
             <SlidersHorizontal className="w-3.5 h-3.5" />
             <span className="hidden sm:inline capitalize">{quality}</span>
           </button>
@@ -1254,11 +1164,7 @@ export default function VisualDemoPage() {
                 <button
                   key={m}
                   type="button"
-                  onClick={() => {
-                    setQuality(m);
-                    setAutoDowngraded(false);
-                    setQualityMenuOpen(false);
-                  }}
+                  onClick={() => { setQuality(m); setQualityMenuOpen(false); }}
                   className={`px-3 py-1.5 text-left text-[12px] capitalize ${
                     quality === m ? "bg-[#54D6F5]/18 text-[#54D6F5]" : "text-[#CBD5E1] hover:bg-slate-800"
                   }`}
@@ -1266,9 +1172,6 @@ export default function VisualDemoPage() {
                   {m} quality
                 </button>
               ))}
-              {autoDowngraded && (
-                <div className="px-2 pt-1 text-[10px] text-[#C9B27C]">Auto-adjusted for smoothness</div>
-              )}
             </div>
           )}
           <button type="button" onClick={() => setReplayKey((k) => k + 1)} title="Replay (R)" aria-label="Replay scene" className="p-1.5 text-[#94A3B8] hover:text-[#F1F5F9]">
@@ -1288,13 +1191,7 @@ export default function VisualDemoPage() {
 
       {/* Scene Index Drawer */}
       {indexOpen && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end bg-black/55"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Scene index"
-          onClick={() => setIndexOpen(false)}
-        >
+        <div className="fixed inset-0 z-50 flex justify-end bg-black/55" role="dialog" aria-modal="true" aria-label="Scene index" onClick={() => setIndexOpen(false)}>
           <div className="w-full max-w-[380px] h-full bg-[#07152B] border-l border-slate-700/80 flex flex-col" onClick={(e) => e.stopPropagation()}>
             <div className="px-5 h-12 shrink-0 border-b border-slate-800 flex items-center justify-between">
               <span className="text-[14px] font-medium text-[#F1F5F9]">Scenes (G)</span>
@@ -1307,18 +1204,11 @@ export default function VisualDemoPage() {
                 <li key={s.id}>
                   <button
                     type="button"
-                    onClick={() => {
-                      setScene(s.id);
-                      setIndexOpen(false);
-                    }}
-                    className={`w-full px-5 py-3 text-left transition-colors ${
-                      scene === s.id ? "bg-[#54D6F5]/14" : "hover:bg-slate-800/40"
-                    }`}
+                    onClick={() => { setScene(s.id); setIndexOpen(false); }}
+                    className={`w-full px-5 py-3 text-left ${scene === s.id ? "bg-[#54D6F5]/14" : "hover:bg-slate-800/40"}`}
                   >
                     <div className="flex justify-between text-[13px]">
-                      <span className="text-[#F1F5F9]">
-                        {String(s.id).padStart(2, "0")}. {s.title}
-                      </span>
+                      <span className="text-[#F1F5F9]">{String(s.id).padStart(2, "0")}. {s.title}</span>
                       <span className="text-[#94A3B8] tabular-nums">{s.durationHint}</span>
                     </div>
                     <div className="text-[11px] text-[#94A3B8] mt-0.5">{s.cue}</div>
@@ -1327,14 +1217,7 @@ export default function VisualDemoPage() {
               ))}
             </ul>
             <div className="px-5 py-3 border-t border-slate-800 flex justify-between text-[12px]">
-              <button
-                type="button"
-                onClick={() => {
-                  setScene(1);
-                  setIndexOpen(false);
-                }}
-                className="text-[#54D6F5] hover:underline"
-              >
+              <button type="button" onClick={() => { setScene(1); setIndexOpen(false); }} className="text-[#54D6F5] hover:underline">
                 Restart from Scene 1
               </button>
               <span className="text-[#94A3B8]">{sceneMeta.title}</span>

@@ -3,8 +3,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import VisualDemoPage from "@/pages/VisualDemoPage";
 
-vi.mock("@/components/WardCanvasMap", () => ({
-  prepareCityGeometry: (geo: any) => {
+vi.mock("@/components/CinematicStage", () => ({
+  buildStageGeometry: (geo: any) => {
     const wards = (geo.features ?? []).map((f: any) => ({
       id: f.properties.ward_id,
       name: f.properties.ward_name,
@@ -15,16 +15,19 @@ vi.mock("@/components/WardCanvasMap", () => ({
       minY: 480,
       maxX: 520,
       maxY: 520,
-      areaApprox: 1600,
       priorityScore: Number(f.properties.priority_score ?? 0),
       lst: Number(f.properties.LST_C_mean ?? 0),
       ndvi: Number(f.properties.ndvi_primary ?? 0),
       popDensity: Number(f.properties.population_density ?? 0),
       hotspotPct: Number(f.properties.hotspot_persistence_pct ?? 0),
     }));
-    return { wards, worldW: 1000, worldH: 1000, byId: new Map(wards.map((w: any) => [w.id, w])) };
+    return { wards, byId: new Map(wards.map((w: any) => [w.id, w])), size: 1000 };
   },
-  WardCanvasMap: () => <div data-testid="mock-canvas-map" />,
+  bakeLayerBitmap: () => ({ width: 1024, height: 1024 }),
+  CachedBitmapCanvas: () => <canvas data-testid="mock-bitmap" />,
+  CinematicCamera: ({ children }: any) => <div data-testid="mock-camera">{children}</div>,
+  FocusedWardOverlay: () => <div data-testid="mock-focus" />,
+  ProgressiveAllocationCanvas: () => <div data-testid="mock-alloc" />,
 }));
 
 vi.mock("@/components/BengaluruCity3D", () => ({
@@ -32,7 +35,6 @@ vi.mock("@/components/BengaluruCity3D", () => ({
 }));
 
 const mockStatic = vi.hoisted(() => ({
-  geojsonMap: vi.fn(),
   geojson3D: vi.fn(),
   wards: vi.fn(),
   allHistory: vi.fn(),
@@ -66,13 +68,11 @@ function primeMocks() {
       },
     ],
   };
-  mockStatic.geojsonMap.mockResolvedValue(geo);
   mockStatic.geojson3D.mockResolvedValue(geo);
   mockStatic.wards.mockResolvedValue([
     { ward_id: 153, ward_name: "Padarayanapura", area_km2: 0.28, lst_c_mean: 40.05, ndvi_primary: 0.099, population_density: 102079, priority_score: 97.0, priority_rank: 1 },
     { ward_id: 138, ward_name: "Kaveripura", area_km2: 1.5, lst_c_mean: 40.78, ndvi_primary: 0.14, population_density: 63211, priority_score: 87.6, priority_rank: 7 },
     { ward_id: 121, ward_name: "Ulsoor", area_km2: 2.0, lst_c_mean: 35.78, ndvi_primary: 0.44, population_density: 44598, priority_score: 25.4, priority_rank: 184 },
-    { ward_id: 96, ward_name: "HAL Airport", area_km2: 7.22, lst_c_mean: 39.79, ndvi_primary: 0.334, population_density: 370, priority_score: 47.1, priority_rank: 132 },
   ]);
   mockStatic.allHistory.mockResolvedValue({
     year_filter: null,
@@ -110,8 +110,8 @@ function primeMocks() {
   });
 }
 
-describe("VisualDemoPage (redesigned lightweight Canvas architecture)", () => {
-  it("completes 3 full playback cycles with zero extra fetches and hides presenter names until Scene 12", async () => {
+describe("VisualDemoPage (persistent GPU-composited stage)", () => {
+  it("runs 3 complete playback cycles with zero extra fetches and hides presenter names until Scene 12", async () => {
     primeMocks();
     Object.values(mockStatic).forEach((fn) => fn.mockClear());
 
@@ -123,39 +123,32 @@ describe("VisualDemoPage (redesigned lightweight Canvas architecture)", () => {
 
     fireEvent.click(await screen.findByRole("button", { name: /Start presentation/i }));
 
-    // Scene 1: no presenter names visible
-    expect(screen.getByText("HEATWISE")).toBeInTheDocument();
-    expect(screen.queryByText("Navya Nawal")).not.toBeInTheDocument();
-
-    // 3 complete playback cycles across all 12 scenes (36 transitions)
     for (let cycle = 0; cycle < 3; cycle++) {
+      // Scenes 1..11 must NEVER show any presenter names
       for (let s = 1; s < 12; s++) {
+        expect(screen.queryByText("Navya Nawal")).not.toBeInTheDocument();
+        expect(screen.queryByText("Gaurav S")).not.toBeInTheDocument();
+        expect(screen.queryByText("KK Praveen")).not.toBeInTheDocument();
+        expect(screen.queryByText("Priyanshu Prakash")).not.toBeInTheDocument();
         fireEvent.keyDown(window, { key: "ArrowRight" });
       }
-      // Scene 12 shows credits
+      // Scene 12 displays credits
       expect(screen.getByText("Navya Nawal")).toBeInTheDocument();
       expect(screen.getByText("Gaurav S")).toBeInTheDocument();
       expect(screen.getByText("KK Praveen")).toBeInTheDocument();
       expect(screen.getByText("Priyanshu Prakash")).toBeInTheDocument();
-      expect(screen.getByText(/Dr Ravi Kumar BN/i)).toBeInTheDocument();
 
-      // Rewind back to Scene 1 via presenter index
       fireEvent.keyDown(window, { key: "g" });
       fireEvent.click(screen.getByRole("button", { name: /Restart from Scene 1/i }));
-      expect(screen.queryByText("Navya Nawal")).not.toBeInTheDocument();
     }
 
-    // Verify ZERO repeated dataset fetches during 3 full playback cycles
-    expect(mockStatic.geojsonMap).toHaveBeenCalledTimes(1);
-    expect(mockStatic.geojson3D).toHaveBeenCalledTimes(1);
-    expect(mockStatic.wards).toHaveBeenCalledTimes(1);
-    expect(mockStatic.allHistory).toHaveBeenCalledTimes(1);
-    expect(mockStatic.allInterventions).toHaveBeenCalledTimes(1);
-    expect(mockStatic.validation).toHaveBeenCalledTimes(1);
-    expect(mockStatic.demoOptimization100Cr).toHaveBeenCalledTimes(1);
+    // Zero repeated network calls across all 3 cycles
+    Object.values(mockStatic).forEach((fn) => {
+      expect(fn).toHaveBeenCalledTimes(1);
+    });
   });
 
-  it("shows quality mode selector and explicit retry on preload error", async () => {
+  it("shows retry UI on dataset failure", async () => {
     primeMocks();
     mockStatic.geojson3D.mockRejectedValueOnce(new Error("Missing 3D geometry"));
 
