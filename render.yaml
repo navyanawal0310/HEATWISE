@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: heatwise-api
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements-api.txt
+    startCommand: uvicorn api.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.0"
+      - key: HEATWISE_ALLOWED_ORIGINS
+        value: "https://your-heatwise-site.netlify.app,http://localhost:5173"

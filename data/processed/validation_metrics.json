@@ -1,0 +1,648 @@
+{
+  "boundaries": {
+    "ward_count": 225,
+    "crs": "EPSG:32643",
+    "total_area_km2": 716.9555198472395,
+    "union_area_km2": 716.9553643199653,
+    "overlap_m2": 155.5272742509842,
+    "overlap_pct": 2.1692736849856757e-05,
+    "invalid_geometries": 0,
+    "empty_geometries": 0,
+    "census_2011_population_sum": 8449004.0
+  },
+  "thermal_2025": {
+    "ward_count": 225,
+    "eligible_wards": 225,
+    "lst_ward_mean_c": 38.43591111760814,
+    "lst_area_weighted_mean_c": 38.391070058499764,
+    "lst_min_c": 35.7773197381842,
+    "lst_max_c": 40.77518669710713,
+    "ndvi_ward_mean": 0.30421041344984967,
+    "ndvi_area_weighted_mean": 0.3387866894966906,
+    "min_valid_fraction": 0.9988370316487014,
+    "min_obs_count": 6.051881459948318
+  },
+  "exposure_2025": {
+    "ward_count": 225,
+    "estimated_population_total": 13396543.206252404,
+    "built_surface_total_m2": 213147105.44313726,
+    "built_up_fraction_min": 0.09000227049599496,
+    "built_up_fraction_max": 0.6678878300183422,
+    "invalid_built_up_fractions": 0
+  },
+  "sentinel2_2025": {
+    "ward_count": 225,
+    "mean_ndvi": 0.2508743437794889,
+    "mean_ndwi": -0.2978566482070163,
+    "mean_ndbi": 0.028079293474347844,
+    "min_valid_fraction": 0.996808522551241,
+    "scene_count": 39
+  },
+  "dynamic_world_2025": {
+    "ward_count": 225,
+    "prob_sum_min": 0.9985327874368632,
+    "prob_sum_max": 0.9998818252874462,
+    "mode_sum_min": 0.9999999999999993,
+    "mode_sum_max": 1.0000000000000009,
+    "mean_trees_prob": 0.05408264554515199,
+    "mean_built_prob": 0.6677789573296633,
+    "mean_entropy_norm": 0.5573862436886223
+  },
+  "modis_validation": {
+    "reference_status": "MODIS MOD11A1 v6.1 is an independent satellite LST product, NOT ground truth. No empirical bias subtraction is applied to Landsat.",
+    "min_landsat_coverage_threshold": 0.8,
+    "original_unfiltered_metrics": {
+      "n_samples": 2630,
+      "landsat_mean_c": 38.635255307878744,
+      "modis_mean_c": 32.22125475285174,
+      "mae": 6.415310753037259,
+      "rmse": 6.61961280292787,
+      "bias": 6.414000555027007,
+      "centered_rmse": 1.6370310140005944,
+      "pearson_r": 0.6977038832154949,
+      "pearson_p": 0.0,
+      "spearman_rho": 0.6628810596161293,
+      "spearman_p": 0.0,
+      "n_dates": 7
+    },
+    "all_coverage_metrics": {
+      "n_samples": 2630,
+      "landsat_mean_c": 38.635255307878744,
+      "modis_mean_c": 32.22125475285174,
+      "mae": 6.415310753037257,
+      "rmse": 6.619612802927869,
+      "bias": 6.414000555027007,
+      "centered_rmse": 1.6370310140005955,
+      "pearson_r": 0.6977038832154944,
+      "pearson_p": 0.0,
+      "spearman_rho": 0.6628810596161293,
+      "spearman_p": 0.0,
+      "n_dates": 7
+    },
+    "low_coverage_lt80_metrics": {
+      "n_samples": 248,
+      "landsat_mean_c": 36.66577776766065,
+      "modis_mean_c": 31.49217741935487,
+      "mae": 5.173600348305775,
+      "rmse": 5.358414959034286,
+      "bias": 5.173600348305775,
+      "centered_rmse": 1.3951595999070416,
+      "pearson_r": 0.8056709816737543,
+      "pearson_p": 7.171561285540017e-58,
+      "spearman_rho": 0.7984796561233181,
+      "spearman_p": 3.8670670797915505e-56
+    },
+    "strict_ge80_metrics": {
+      "n_samples": 2382,
+      "landsat_mean_c": 38.840305866222195,
+      "modis_mean_c": 32.2971620486986,
+      "mae": 6.544590425738101,
+      "rmse": 6.737365331992192,
+      "bias": 6.543143817523592,
+      "centered_rmse": 1.6060387915405585,
+      "pearson_r": 0.6826191967752211,
+      "pearson_p": 0.0,
+      "spearman_rho": 0.6469798408051121,
+      "spearman_p": 1.3897358354318893e-282,
+      "n_dates": 7
+    },
+    "strict_ge80_qc_1k_metrics": {
+      "n_samples": 2382,
+      "landsat_mean_c": 38.840305866222195,
+      "modis_mean_c": 32.2971620486986,
+      "mae": 6.544590425738101,
+      "rmse": 6.737365331992192,
+      "bias": 6.543143817523592,
+      "centered_rmse": 1.6060387915405585,
+      "pearson_r": 0.6826191967752211,
+      "pearson_p": 0.0,
+      "spearman_rho": 0.6469798408051121,
+      "spearman_p": 1.3897358354318893e-282
+    },
+    "near_nadir_le20deg_metrics": {
+      "n_samples": 316,
+      "landsat_mean_c": 38.754288663631016,
+      "modis_mean_c": 32.58335443037978,
+      "mae": 6.170934233251245,
+      "rmse": 6.296749373139478,
+      "bias": 6.170934233251245,
+      "centered_rmse": 1.252446947786716,
+      "pearson_r": 0.7320030444241606,
+      "pearson_p": 2.8573295095324674e-54,
+      "spearman_rho": 0.7106091542962767,
+      "spearman_p": 7.210207181295005e-50
+    },
+    "off_nadir_gt35deg_metrics": {
+      "n_samples": 1549,
+      "landsat_mean_c": 38.3408684278711,
+      "modis_mean_c": 31.492169141381567,
+      "mae": 6.850739742887409,
+      "rmse": 7.055077362299824,
+      "bias": 6.848699286489533,
+      "centered_rmse": 1.693940574894291,
+      "pearson_r": 0.601498788995386,
+      "pearson_p": 4.5820940255316067e-153,
+      "spearman_rho": 0.5458547805965613,
+      "spearman_p": 5.389029288837096e-121
+    },
+    "driver_correlations_with_bias": {
+      "view_angle_deg": {
+        "pearson_r": -0.039858875459966456,
+        "pearson_p": 0.0517637082479146,
+        "spearman_rho": -0.10140373364668921,
+        "spearman_p": 7.07571696163879e-07,
+        "mean": 13.330814441645677,
+        "std": 44.250875594191086
+      },
+      "time_diff_min": {
+        "pearson_r": 0.02011948629365692,
+        "pearson_p": 0.32633130538433697,
+        "spearman_rho": 0.10512498413857226,
+        "spearman_p": 2.714487987699183e-07,
+        "mean": 37.32945653512451,
+        "std": 24.86368342941507
+      },
+      "emis_diff_31_minus_st": {
+        "pearson_r": 0.3687036419386073,
+        "pearson_p": 1.3539366310245686e-77,
+        "spearman_rho": 0.3430750549259927,
+        "spearman_p": 9.11893245889381e-67,
+        "mean": 0.010084929291741337,
+        "std": 0.0047989839993890435
+      },
+      "emis_31": {
+        "pearson_r": 0.12395141327227577,
+        "pearson_p": 1.2808170099793267e-09,
+        "spearman_rho": 0.18141111873195065,
+        "spearman_p": 4.522155978024969e-19,
+        "mean": 0.9823383711167087,
+        "std": 0.002611259894381844
+      },
+      "ST_EMIS": {
+        "pearson_r": -0.357569454651087,
+        "pearson_p": 9.09946657694437e-73,
+        "spearman_rho": -0.31075370601730484,
+        "spearman_p": 1.718643218694665e-54,
+        "mean": 0.9722534418249674,
+        "std": 0.004043224344374533
+      },
+      "ST_QA_K": {
+        "pearson_r": -0.02518107721530322,
+        "pearson_p": 0.21924779496452532,
+        "spearman_rho": 0.08643794768555087,
+        "spearman_p": 2.3961910187549533e-05,
+        "mean": 2.8286244381016434,
+        "std": 0.9160824191750871
+      },
+      "NDVI": {
+        "pearson_r": -0.2993366816193758,
+        "pearson_p": 1.6618775890668188e-50,
+        "spearman_rho": -0.25498217045090943,
+        "spearman_p": 1.1522239727620434e-36,
+        "mean": 0.3454517543056245,
+        "std": 0.0800888194672907
+      },
+      "ls_coverage": {
+        "pearson_r": 0.1535161177526492,
+        "pearson_p": 4.9500534524819355e-14,
+        "spearman_rho": 0.17497109917687945,
+        "spearman_p": 7.865007926242239e-18,
+        "mean": 0.9916954327540474,
+        "std": 0.03158564511097051
+      },
+      "ls_intra_std_c": {
+        "pearson_r": -0.23011393082974957,
+        "pearson_p": 5.38147079378219e-30,
+        "spearman_rho": -0.15318493641965847,
+        "spearman_p": 5.614039309327182e-14,
+        "mean": 1.7253918187171353,
+        "std": 0.6829292513880237
+      },
+      "abs_view_angle_deg": {
+        "pearson_r": 0.15980298845942678,
+        "pearson_p": 4.306217557213095e-15,
+        "mean": 43.10831234256927,
+        "std": 16.6378534345997
+      }
+    },
+    "abs_view_angle_bins": [
+      {
+        "angle_bin": "(-0.001, 15.0]",
+        "count": 244,
+        "mean": 6.251515174674017,
+        "std": 1.186988327410815
+      },
+      {
+        "angle_bin": "(15.0, 30.0]",
+        "count": 72,
+        "mean": 5.897854376207411,
+        "std": 1.435753997285466
+      },
+      {
+        "angle_bin": "(30.0, 45.0]",
+        "count": 698,
+        "mean": 5.694640957175742,
+        "std": 1.2112654070779236
+      },
+      {
+        "angle_bin": "(45.0, 70.0]",
+        "count": 1368,
+        "mean": 7.062056993804922,
+        "std": 1.6476507801999103
+      }
+    ],
+    "by_landsat_spacecraft": {
+      "LANDSAT_8": {
+        "n_samples": 2066,
+        "landsat_mean_c": 38.8534624180222,
+        "modis_mean_c": 32.25338818973865,
+        "mae": 6.6017420989355085,
+        "rmse": 6.802242582912407,
+        "bias": 6.600074228283543,
+        "centered_rmse": 1.646063284911681,
+        "pearson_r": 0.682897792424967,
+        "pearson_p": 8.692948185815498e-284,
+        "spearman_rho": 0.6560524958918088,
+        "spearman_p": 1.4849043886530947e-254
+      },
+      "LANDSAT_9": {
+        "n_samples": 316,
+        "landsat_mean_c": 38.754288663631016,
+        "modis_mean_c": 32.58335443037978,
+        "mae": 6.170934233251245,
+        "rmse": 6.296749373139478,
+        "bias": 6.170934233251245,
+        "centered_rmse": 1.252446947786716,
+        "pearson_r": 0.7320030444241606,
+        "pearson_p": 2.8573295095324674e-54,
+        "spearman_rho": 0.7106091542962767,
+        "spearman_p": 7.210207181295005e-50
+      }
+    },
+    "aqua_afternoon_comparison": [
+      {
+        "date": "2025-03-13",
+        "n_pixels": 610,
+        "landsat_mean_c": 38.70505529048429,
+        "aqua_mean_c": 43.84923822529655,
+        "diff_ls_minus_aqua_c": -5.144182934812264,
+        "aqua_view_time_hr": 14.700000000000001,
+        "aqua_view_angle_deg": 33.425136190235854
+      },
+      {
+        "date": "2025-04-14",
+        "n_pixels": 227,
+        "landsat_mean_c": 38.0066815749229,
+        "aqua_mean_c": 38.063581813056274,
+        "diff_ls_minus_aqua_c": -0.05690023813337319,
+        "aqua_view_time_hr": 14.3,
+        "aqua_view_angle_deg": -29.67731867423786
+      }
+    ],
+    "skipped_dates": [
+      {
+        "date": "2025-03-05",
+        "scene_id": "LC09_L2SP_144051_20250305_20250306_02_T1",
+        "reason": "zero_valid_paired_pixels"
+      },
+      {
+        "date": "2025-03-21",
+        "scene_id": "LC09_L2SP_144051_20250321_20250322_02_T1",
+        "reason": "zero_valid_paired_pixels"
+      },
+      {
+        "date": "2025-04-22",
+        "scene_id": "LC09_L2SP_144051_20250422_20250423_02_T1",
+        "reason": "zero_valid_paired_pixels"
+      }
+    ],
+    "emissivity_summary": {
+      "landsat_st_emis_mean": 0.9722534418249674,
+      "modis_emis_31_mean": 0.9823383711167087,
+      "modis_emis_32_mean": 0.9854895046179681,
+      "mean_emis_diff_31_minus_st": 0.010084929291741337,
+      "landsat_st_qa_mean_k": 2.8286244381016434
+    },
+    "timing_summary": {
+      "landsat_solar_hr_mean": 10.34780832260472,
+      "modis_view_time_hr_mean": 9.725650713685978,
+      "time_diff_min_mean": 37.32945653512451,
+      "time_diff_min_range": [
+        3.0617333333333008,
+        74.66173333333342
+      ]
+    }
+  },
+  "hotspot_sensitivity": {
+    "total_scenes_evaluated": 49,
+    "thresholds": {
+      "cov_70": {
+        "threshold": 0.7,
+        "retained_scenes": 32,
+        "excluded_scenes": 17,
+        "year_counts": {
+          "2022": 5,
+          "2023": 4,
+          "2024": 8,
+          "2025": 7,
+          "2026": 8
+        },
+        "min_year_scenes": 4,
+        "max_year_scenes": 8,
+        "top_5_pooled": [
+          {
+            "ward_id": 96,
+            "ward_name": "HAL Airport",
+            "hotspot_persistence_pooled_pct": 36.51909389851375
+          },
+          {
+            "ward_id": 138,
+            "ward_name": "Kaveripura",
+            "hotspot_persistence_pooled_pct": 33.819931816592245
+          },
+          {
+            "ward_id": 31,
+            "ward_name": "Bande Mutt",
+            "hotspot_persistence_pooled_pct": 28.053389064230533
+          },
+          {
+            "ward_id": 22,
+            "ward_name": "Peenya Industrial Area",
+            "hotspot_persistence_pooled_pct": 26.206048236351688
+          },
+          {
+            "ward_id": 24,
+            "ward_name": "Hegganahalli",
+            "hotspot_persistence_pooled_pct": 26.16497811460374
+          }
+        ],
+        "top_5_year_balanced": [
+          {
+            "ward_id": 96,
+            "ward_name": "HAL Airport",
+            "hotspot_persistence_year_balanced_pct": 35.72615423624868
+          },
+          {
+            "ward_id": 138,
+            "ward_name": "Kaveripura",
+            "hotspot_persistence_year_balanced_pct": 33.6033683579483
+          },
+          {
+            "ward_id": 22,
+            "ward_name": "Peenya Industrial Area",
+            "hotspot_persistence_year_balanced_pct": 27.948216788272894
+          },
+          {
+            "ward_id": 24,
+            "ward_name": "Hegganahalli",
+            "hotspot_persistence_year_balanced_pct": 27.728271339265437
+          },
+          {
+            "ward_id": 72,
+            "ward_name": "Devara Jeevanahalli",
+            "hotspot_persistence_year_balanced_pct": 26.370808191012983
+          }
+        ]
+      },
+      "cov_80": {
+        "threshold": 0.8,
+        "retained_scenes": 31,
+        "excluded_scenes": 18,
+        "year_counts": {
+          "2022": 5,
+          "2023": 4,
+          "2024": 8,
+          "2025": 6,
+          "2026": 8
+        },
+        "min_year_scenes": 4,
+        "max_year_scenes": 8,
+        "top_5_pooled": [
+          {
+            "ward_id": 96,
+            "ward_name": "HAL Airport",
+            "hotspot_persistence_pooled_pct": 36.666303078363036
+          },
+          {
+            "ward_id": 138,
+            "ward_name": "Kaveripura",
+            "hotspot_persistence_pooled_pct": 33.641863731143204
+          },
+          {
+            "ward_id": 31,
+            "ward_name": "Bande Mutt",
+            "hotspot_persistence_pooled_pct": 28.204871590059255
+          },
+          {
+            "ward_id": 24,
+            "ward_name": "Hegganahalli",
+            "hotspot_persistence_pooled_pct": 26.53119242442251
+          },
+          {
+            "ward_id": 22,
+            "ward_name": "Peenya Industrial Area",
+            "hotspot_persistence_pooled_pct": 26.4074213374127
+          }
+        ],
+        "top_5_year_balanced": [
+          {
+            "ward_id": 96,
+            "ward_name": "HAL Airport",
+            "hotspot_persistence_year_balanced_pct": 35.8442496724055
+          },
+          {
+            "ward_id": 138,
+            "ward_name": "Kaveripura",
+            "hotspot_persistence_year_balanced_pct": 33.538658487151416
+          },
+          {
+            "ward_id": 22,
+            "ward_name": "Peenya Industrial Area",
+            "hotspot_persistence_year_balanced_pct": 28.21443188423065
+          },
+          {
+            "ward_id": 24,
+            "ward_name": "Hegganahalli",
+            "hotspot_persistence_year_balanced_pct": 28.050904469708016
+          },
+          {
+            "ward_id": 72,
+            "ward_name": "Devara Jeevanahalli",
+            "hotspot_persistence_year_balanced_pct": 26.646621651998565
+          }
+        ]
+      },
+      "cov_90": {
+        "threshold": 0.9,
+        "retained_scenes": 28,
+        "excluded_scenes": 21,
+        "year_counts": {
+          "2022": 4,
+          "2023": 4,
+          "2024": 8,
+          "2025": 6,
+          "2026": 6
+        },
+        "min_year_scenes": 4,
+        "max_year_scenes": 8,
+        "top_5_pooled": [
+          {
+            "ward_id": 96,
+            "ward_name": "HAL Airport",
+            "hotspot_persistence_pooled_pct": 36.25370734255735
+          },
+          {
+            "ward_id": 138,
+            "ward_name": "Kaveripura",
+            "hotspot_persistence_pooled_pct": 33.96147685423162
+          },
+          {
+            "ward_id": 31,
+            "ward_name": "Bande Mutt",
+            "hotspot_persistence_pooled_pct": 29.35928193242512
+          },
+          {
+            "ward_id": 24,
+            "ward_name": "Hegganahalli",
+            "hotspot_persistence_pooled_pct": 27.690439693577762
+          },
+          {
+            "ward_id": 22,
+            "ward_name": "Peenya Industrial Area",
+            "hotspot_persistence_pooled_pct": 27.670454160452767
+          }
+        ],
+        "top_5_year_balanced": [
+          {
+            "ward_id": 96,
+            "ward_name": "HAL Airport",
+            "hotspot_persistence_year_balanced_pct": 35.67793069011891
+          },
+          {
+            "ward_id": 138,
+            "ward_name": "Kaveripura",
+            "hotspot_persistence_year_balanced_pct": 33.98706098986533
+          },
+          {
+            "ward_id": 24,
+            "ward_name": "Hegganahalli",
+            "hotspot_persistence_year_balanced_pct": 29.327299021733168
+          },
+          {
+            "ward_id": 22,
+            "ward_name": "Peenya Industrial Area",
+            "hotspot_persistence_year_balanced_pct": 29.124892075296465
+          },
+          {
+            "ward_id": 31,
+            "ward_name": "Bande Mutt",
+            "hotspot_persistence_year_balanced_pct": 27.351095410569755
+          }
+        ]
+      }
+    },
+    "overlap_vs_pooled_80": {
+      "pooled_70": {
+        "spearman_vs_pooled_80": 0.9935861744554229,
+        "top10_overlap_count": 10,
+        "top10_jaccard": 1.0,
+        "top20_overlap_count": 19,
+        "top20_jaccard": 0.9047619047619048
+      },
+      "balanced_70": {
+        "spearman_vs_pooled_80": 0.9910208549414531,
+        "top10_overlap_count": 10,
+        "top10_jaccard": 1.0,
+        "top20_overlap_count": 16,
+        "top20_jaccard": 0.6666666666666666
+      },
+      "pooled_80": {
+        "spearman_vs_pooled_80": 0.9999999999999998,
+        "top10_overlap_count": 10,
+        "top10_jaccard": 1.0,
+        "top20_overlap_count": 20,
+        "top20_jaccard": 1.0
+      },
+      "balanced_80": {
+        "spearman_vs_pooled_80": 0.9966793071424921,
+        "top10_overlap_count": 10,
+        "top10_jaccard": 1.0,
+        "top20_overlap_count": 17,
+        "top20_jaccard": 0.7391304347826086
+      },
+      "pooled_90": {
+        "spearman_vs_pooled_80": 0.9992045929227733,
+        "top10_overlap_count": 10,
+        "top10_jaccard": 1.0,
+        "top20_overlap_count": 19,
+        "top20_jaccard": 0.9047619047619048
+      },
+      "balanced_90": {
+        "spearman_vs_pooled_80": 0.9962526318229201,
+        "top10_overlap_count": 10,
+        "top10_jaccard": 1.0,
+        "top20_overlap_count": 16,
+        "top20_jaccard": 0.6666666666666666
+      }
+    },
+    "spearman_matrix": {
+      "pooled_70": {
+        "pooled_70": 1.0,
+        "balanced_70": 0.9963,
+        "pooled_80": 0.9936,
+        "balanced_80": 0.9913,
+        "pooled_90": 0.9934,
+        "balanced_90": 0.9908
+      },
+      "balanced_70": {
+        "pooled_70": 0.9963,
+        "balanced_70": 1.0,
+        "pooled_80": 0.991,
+        "balanced_80": 0.9953,
+        "pooled_90": 0.992,
+        "balanced_90": 0.9948
+      },
+      "pooled_80": {
+        "pooled_70": 0.9936,
+        "balanced_70": 0.991,
+        "pooled_80": 1.0,
+        "balanced_80": 0.9967,
+        "pooled_90": 0.9992,
+        "balanced_90": 0.9963
+      },
+      "balanced_80": {
+        "pooled_70": 0.9913,
+        "balanced_70": 0.9953,
+        "pooled_80": 0.9967,
+        "balanced_80": 1.0,
+        "pooled_90": 0.9972,
+        "balanced_90": 0.9994
+      },
+      "pooled_90": {
+        "pooled_70": 0.9934,
+        "balanced_70": 0.992,
+        "pooled_80": 0.9992,
+        "balanced_80": 0.9972,
+        "pooled_90": 1.0,
+        "balanced_90": 0.9975
+      },
+      "balanced_90": {
+        "pooled_70": 0.9908,
+        "balanced_70": 0.9948,
+        "pooled_80": 0.9963,
+        "balanced_80": 0.9994,
+        "pooled_90": 0.9975,
+        "balanced_90": 1.0
+      }
+    },
+    "recommended_threshold": 0.8,
+    "recommendation_justification": "80% minimum citywide thermal coverage provides a strong balance between sample depth across all 5 years (retaining far more scenes than 90% while avoiding edge-biased 90th-percentile thresholds possible at 70%). Pooled and year-balanced persistence are reported side-by-side so stakeholders can verify robustness against unequal annual scene counts."
+  },
+  "spatial_spot_checks": {
+    "n_wards_checked": 25,
+    "n_passed": 25,
+    "n_failed": 0,
+    "method": "Automated stratified spatial & physical-consistency checks across 25 wards (extremes in LST, density, area + mid-rank strata). Note: manual satellite basemap visual inspection of individual ward parcels was NOT performed and is NOT claimed as passed.",
+    "manual_visual_inspection_performed": false
+  }
+}

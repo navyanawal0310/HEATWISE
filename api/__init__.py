@@ -1,0 +1,1 @@
+"""HEATWISE FastAPI backend package."""

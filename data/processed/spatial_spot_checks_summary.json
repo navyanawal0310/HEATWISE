@@ -1,0 +1,7 @@
+{
+  "n_wards_checked": 25,
+  "n_passed": 25,
+  "n_failed": 0,
+  "method": "Automated stratified spatial & physical-consistency checks across 25 wards (extremes in LST, density, area + mid-rank strata). Note: manual satellite basemap visual inspection of individual ward parcels was NOT performed and is NOT claimed as passed.",
+  "manual_visual_inspection_performed": false
+}

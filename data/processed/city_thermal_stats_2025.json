@@ -1,0 +1,14 @@
+{
+  "LST_C": 38.39117201442453,
+  "NDVI": 0.3387797537069092,
+  "OBS_COUNT": 7.365031187439764,
+  "scene_count": 10,
+  "resolution_metadata": {
+    "thermal_band": "ST_B10",
+    "thermal_native_resolution_m": 100,
+    "thermal_delivered_resolution_m": 30,
+    "thermal_resampling_note": "USGS Collection 2 L2ST delivers ST_B10 on a 30 m grid resampled from 100 m native TIRS thermal imagery. Analytical reductions are executed at 100 m in EPSG:32643 to match effective thermal resolution.",
+    "optical_native_resolution_m": 30,
+    "analytical_reduction_scale_m": 100
+  }
+}

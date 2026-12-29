@@ -1,0 +1,382 @@
+{
+  "formula": "P = 100 * (0.45 * H + 0.25 * V + 0.30 * E)",
+  "disclaimer": "Provisional decision-support index. Population density is a residential exposure proxy, NOT individual heat vulnerability. P is NOT a medical or mortality risk score.",
+  "ndvi_primary_source": "Sentinel-2 SR",
+  "normalization": {
+    "method": "quantile_clipped_minmax",
+    "low_quantile": 0.02,
+    "high_quantile": 0.98,
+    "H_params": {
+      "lo": 36.15369933911912,
+      "hi": 40.326244272915396,
+      "constant": 0.0
+    },
+    "V_params": {
+      "lo": 0.12162664348305965,
+      "hi": 0.4327809245989144,
+      "constant": 0.0
+    },
+    "E_params": {
+      "lo": 441.6861423317662,
+      "hi": 83278.15940554076,
+      "constant": 0.0
+    }
+  },
+  "category_counts": {
+    "Lower": 72,
+    "High": 56,
+    "Moderate": 54,
+    "Critical": 43
+  },
+  "score_summary": {
+    "count": 225.0,
+    "mean": 51.849,
+    "std": 20.542,
+    "min": 5.873,
+    "25%": 37.387,
+    "50%": 50.365,
+    "75%": 67.538,
+    "max": 97.007
+  },
+  "component_mean_contributions_pts": {
+    "heat_hazard": 24.626586993186113,
+    "vegetation_deficit": 14.605359007303576,
+    "exposure": 12.61656573963425
+  },
+  "top_10_wards": [
+    {
+      "priority_rank": 1,
+      "ward_id": 153,
+      "ward_name": "Padarayanapura",
+      "priority_score": 97.00709097363787,
+      "priority_category": "Critical",
+      "H_score": 0.9334909105252859,
+      "V_score": 1.0,
+      "E_score": 1.0,
+      "LST_C_mean": 40.048732108576274,
+      "ndvi_primary": 0.09896149213657171,
+      "population_density": 102079.18812903827,
+      "hotspot_persistence_pct": 9.737324595639624
+    },
+    {
+      "priority_rank": 2,
+      "ward_id": 53,
+      "ward_name": "Vrisabhavathi Nagar",
+      "priority_score": 95.10046622309183,
+      "priority_category": "Critical",
+      "H_score": 0.891121471624263,
+      "V_score": 1.0,
+      "E_score": 1.0,
+      "LST_C_mean": 39.87194372094202,
+      "ndvi_primary": 0.12103340785138503,
+      "population_density": 86942.05764991461,
+      "hotspot_persistence_pct": 17.078235928344434
+    },
+    {
+      "priority_rank": 3,
+      "ward_id": 144,
+      "ward_name": "Kempapura Agrahara",
+      "priority_score": 92.84989309516305,
+      "priority_category": "Critical",
+      "H_score": 0.8611355170244843,
+      "V_score": 1.0,
+      "E_score": 0.9699598276353755,
+      "LST_C_mean": 39.74682597799167,
+      "ndvi_primary": 0.11058616742609756,
+      "population_density": 80789.73747063635,
+      "hotspot_persistence_pct": 2.71981150745494
+    },
+    {
+      "priority_rank": 4,
+      "ward_id": 71,
+      "ward_name": "Muneshwara Nagar",
+      "priority_score": 92.7860985104119,
+      "priority_category": "Critical",
+      "H_score": 0.9876570068165796,
+      "V_score": 0.919649858485775,
+      "E_score": 0.8450095580507148,
+      "LST_C_mean": 40.27474257924003,
+      "ndvi_primary": 0.14662793400347554,
+      "population_density": 70439.29780495584,
+      "hotspot_persistence_pct": 17.191741449409434
+    },
+    {
+      "priority_rank": 5,
+      "ward_id": 161,
+      "ward_name": "Silver Jublee Park",
+      "priority_score": 91.36342604136753,
+      "priority_category": "Critical",
+      "H_score": 1.0,
+      "V_score": 0.8522333855039466,
+      "E_score": 0.8352530467922954,
+      "LST_C_mean": 40.666234504984466,
+      "ndvi_primary": 0.1676048581895028,
+      "population_density": 69631.1028209556,
+      "hotspot_persistence_pct": 16.32045347926766
+    },
+    {
+      "priority_rank": 6,
+      "ward_id": 70,
+      "ward_name": "Kushal Nagar",
+      "priority_score": 89.43854359977146,
+      "priority_category": "Critical",
+      "H_score": 0.9186224816538127,
+      "V_score": 0.98687562063403,
+      "E_score": 0.7809547136499717,
+      "LST_C_mean": 39.9866929210151,
+      "ndvi_primary": 0.1257103503097698,
+      "population_density": 65133.22039937469,
+      "hotspot_persistence_pct": 13.830215467620723
+    },
+    {
+      "priority_rank": 7,
+      "ward_id": 138,
+      "ward_name": "Kaveripura",
+      "priority_score": 87.6487757053924,
+      "priority_category": "Critical",
+      "H_score": 1.0,
+      "V_score": 0.7966488063680095,
+      "E_score": 0.7577518515397381,
+      "LST_C_mean": 40.77518669710713,
+      "ndvi_primary": 0.18490023795167265,
+      "population_density": 63211.1771325504,
+      "hotspot_persistence_pct": 33.641863731143204
+    },
+    {
+      "priority_rank": 8,
+      "ward_id": 154,
+      "ward_name": "Rayapuram",
+      "priority_score": 87.05899339945233,
+      "priority_category": "Critical",
+      "H_score": 0.7931925767915099,
+      "V_score": 0.854613097753375,
+      "E_score": 1.0,
+      "LST_C_mean": 39.46333100693535,
+      "ndvi_primary": 0.1668644005352693,
+      "population_density": 83575.52199671266,
+      "hotspot_persistence_pct": 4.283280901074182
+    },
+    {
+      "priority_rank": 9,
+      "ward_id": 24,
+      "ward_name": "Hegganahalli",
+      "priority_score": 86.0102828265812,
+      "priority_category": "Critical",
+      "H_score": 0.990874399153193,
+      "V_score": 0.8073777766993335,
+      "E_score": 0.7078830149068062,
+      "LST_C_mean": 40.288167293334205,
+      "ndvi_primary": 0.1815618729011162,
+      "population_density": 59080.2185801392,
+      "hotspot_persistence_pct": 26.53119242442251
+    },
+    {
+      "priority_rank": 10,
+      "ward_id": 77,
+      "ward_name": "Nagavara",
+      "priority_score": 85.91211894341268,
+      "priority_category": "Critical",
+      "H_score": 0.9231546039534254,
+      "V_score": 0.9112671112888262,
+      "E_score": 0.719616132776263,
+      "LST_C_mean": 40.00560340495569,
+      "ndvi_primary": 0.14923626168131807,
+      "population_density": 60052.14868482654,
+      "hotspot_persistence_pct": 16.847196417653045
+    }
+  ],
+  "spearman_matrix": {
+    "baseline_45_25_30": {
+      "baseline_45_25_30": 1.0,
+      "equal_33_33_33": 0.9895,
+      "heat_heavy_60_20_20": 0.9688,
+      "exposure_heavy_30_20_50": 0.9402,
+      "green_heavy_35_45_20": 0.9821,
+      "heat_exposure_55_10_35": 0.9912,
+      "no_exposure_65_35_00": 0.8324,
+      "minmax_norm": 0.9997,
+      "rank_norm": 0.9789,
+      "landsat_ndvi": 0.9985
+    },
+    "equal_33_33_33": {
+      "baseline_45_25_30": 0.9895,
+      "equal_33_33_33": 1.0,
+      "heat_heavy_60_20_20": 0.9287,
+      "exposure_heavy_30_20_50": 0.9679,
+      "green_heavy_35_45_20": 0.9739,
+      "heat_exposure_55_10_35": 0.9751,
+      "no_exposure_65_35_00": 0.7688,
+      "minmax_norm": 0.9877,
+      "rank_norm": 0.9582,
+      "landsat_ndvi": 0.9886
+    },
+    "heat_heavy_60_20_20": {
+      "baseline_45_25_30": 0.9688,
+      "equal_33_33_33": 0.9287,
+      "heat_heavy_60_20_20": 1.0,
+      "exposure_heavy_30_20_50": 0.8422,
+      "green_heavy_35_45_20": 0.9622,
+      "heat_exposure_55_10_35": 0.964,
+      "no_exposure_65_35_00": 0.9292,
+      "minmax_norm": 0.9708,
+      "rank_norm": 0.9787,
+      "landsat_ndvi": 0.9667
+    },
+    "exposure_heavy_30_20_50": {
+      "baseline_45_25_30": 0.9402,
+      "equal_33_33_33": 0.9679,
+      "heat_heavy_60_20_20": 0.8422,
+      "exposure_heavy_30_20_50": 1.0,
+      "green_heavy_35_45_20": 0.8935,
+      "heat_exposure_55_10_35": 0.9433,
+      "no_exposure_65_35_00": 0.6238,
+      "minmax_norm": 0.9372,
+      "rank_norm": 0.8796,
+      "landsat_ndvi": 0.9402
+    },
+    "green_heavy_35_45_20": {
+      "baseline_45_25_30": 0.9821,
+      "equal_33_33_33": 0.9739,
+      "heat_heavy_60_20_20": 0.9622,
+      "exposure_heavy_30_20_50": 0.8935,
+      "green_heavy_35_45_20": 1.0,
+      "heat_exposure_55_10_35": 0.9525,
+      "no_exposure_65_35_00": 0.868,
+      "minmax_norm": 0.9814,
+      "rank_norm": 0.9855,
+      "landsat_ndvi": 0.9801
+    },
+    "heat_exposure_55_10_35": {
+      "baseline_45_25_30": 0.9912,
+      "equal_33_33_33": 0.9751,
+      "heat_heavy_60_20_20": 0.964,
+      "exposure_heavy_30_20_50": 0.9433,
+      "green_heavy_35_45_20": 0.9525,
+      "heat_exposure_55_10_35": 1.0,
+      "no_exposure_65_35_00": 0.8095,
+      "minmax_norm": 0.9918,
+      "rank_norm": 0.9602,
+      "landsat_ndvi": 0.9905
+    },
+    "no_exposure_65_35_00": {
+      "baseline_45_25_30": 0.8324,
+      "equal_33_33_33": 0.7688,
+      "heat_heavy_60_20_20": 0.9292,
+      "exposure_heavy_30_20_50": 0.6238,
+      "green_heavy_35_45_20": 0.868,
+      "heat_exposure_55_10_35": 0.8095,
+      "no_exposure_65_35_00": 1.0,
+      "minmax_norm": 0.8357,
+      "rank_norm": 0.8969,
+      "landsat_ndvi": 0.8285
+    },
+    "minmax_norm": {
+      "baseline_45_25_30": 0.9997,
+      "equal_33_33_33": 0.9877,
+      "heat_heavy_60_20_20": 0.9708,
+      "exposure_heavy_30_20_50": 0.9372,
+      "green_heavy_35_45_20": 0.9814,
+      "heat_exposure_55_10_35": 0.9918,
+      "no_exposure_65_35_00": 0.8357,
+      "minmax_norm": 1.0,
+      "rank_norm": 0.9788,
+      "landsat_ndvi": 0.9984
+    },
+    "rank_norm": {
+      "baseline_45_25_30": 0.9789,
+      "equal_33_33_33": 0.9582,
+      "heat_heavy_60_20_20": 0.9787,
+      "exposure_heavy_30_20_50": 0.8796,
+      "green_heavy_35_45_20": 0.9855,
+      "heat_exposure_55_10_35": 0.9602,
+      "no_exposure_65_35_00": 0.8969,
+      "minmax_norm": 0.9788,
+      "rank_norm": 1.0,
+      "landsat_ndvi": 0.9772
+    },
+    "landsat_ndvi": {
+      "baseline_45_25_30": 0.9985,
+      "equal_33_33_33": 0.9886,
+      "heat_heavy_60_20_20": 0.9667,
+      "exposure_heavy_30_20_50": 0.9402,
+      "green_heavy_35_45_20": 0.9801,
+      "heat_exposure_55_10_35": 0.9905,
+      "no_exposure_65_35_00": 0.8285,
+      "minmax_norm": 0.9984,
+      "rank_norm": 0.9772,
+      "landsat_ndvi": 1.0
+    }
+  },
+  "stability_vs_baseline": {
+    "baseline_45_25_30": {
+      "spearman_vs_baseline": 1.0,
+      "top20_overlap_count": 20,
+      "top20_jaccard": 1.0,
+      "mean_abs_rank_shift": 0.0,
+      "max_abs_rank_shift": 0
+    },
+    "equal_33_33_33": {
+      "spearman_vs_baseline": 0.9895469869363677,
+      "top20_overlap_count": 18,
+      "top20_jaccard": 0.8181818181818182,
+      "mean_abs_rank_shift": 6.906666666666666,
+      "max_abs_rank_shift": 30
+    },
+    "heat_heavy_60_20_20": {
+      "spearman_vs_baseline": 0.9688474504846188,
+      "top20_overlap_count": 17,
+      "top20_jaccard": 0.7391304347826086,
+      "mean_abs_rank_shift": 12.435555555555556,
+      "max_abs_rank_shift": 46
+    },
+    "exposure_heavy_30_20_50": {
+      "spearman_vs_baseline": 0.9401938474504847,
+      "top20_overlap_count": 15,
+      "top20_jaccard": 0.6,
+      "mean_abs_rank_shift": 17.244444444444444,
+      "max_abs_rank_shift": 73
+    },
+    "green_heavy_35_45_20": {
+      "spearman_vs_baseline": 0.9821312684365784,
+      "top20_overlap_count": 18,
+      "top20_jaccard": 0.8181818181818182,
+      "mean_abs_rank_shift": 9.137777777777778,
+      "max_abs_rank_shift": 48
+    },
+    "heat_exposure_55_10_35": {
+      "spearman_vs_baseline": 0.9912210282343028,
+      "top20_overlap_count": 19,
+      "top20_jaccard": 0.9047619047619048,
+      "mean_abs_rank_shift": 6.488888888888889,
+      "max_abs_rank_shift": 29
+    },
+    "no_exposure_65_35_00": {
+      "spearman_vs_baseline": 0.8323927603226059,
+      "top20_overlap_count": 13,
+      "top20_jaccard": 0.48148148148148145,
+      "mean_abs_rank_shift": 30.84,
+      "max_abs_rank_shift": 80
+    },
+    "minmax_norm": {
+      "spearman_vs_baseline": 0.9996544458491362,
+      "top20_overlap_count": 19,
+      "top20_jaccard": 0.9047619047619048,
+      "mean_abs_rank_shift": 0.9066666666666666,
+      "max_abs_rank_shift": 16
+    },
+    "rank_norm": {
+      "spearman_vs_baseline": 0.9788671650011775,
+      "top20_overlap_count": 19,
+      "top20_jaccard": 0.9047619047619048,
+      "mean_abs_rank_shift": 9.773333333333333,
+      "max_abs_rank_shift": 42
+    },
+    "landsat_ndvi": {
+      "spearman_vs_baseline": 0.9985198061525498,
+      "top20_overlap_count": 20,
+      "top20_jaccard": 1.0,
+      "mean_abs_rank_shift": 2.453333333333333,
+      "max_abs_rank_shift": 16
+    }
+  }
+}

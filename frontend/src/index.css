@@ -1,0 +1,116 @@
+@import "maplibre-gl/dist/maplibre-gl.css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-midnight: #030711;
+  --bg-navy: #07152b;
+  --accent-arch: #103c80;
+  --accent-cyan: #54d6f5;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --heat-yellow: #facc15;
+  --heat-orange: #f97316;
+  --heat-crimson: #dc2626;
+  --veg-green: #22c55e;
+  --line-subtle: rgba(148, 163, 184, 0.16);
+  --line-active: rgba(84, 214, 245, 0.55);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-midnight);
+  color: var(--text-primary);
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+.bg-architectural {
+  background:
+    radial-gradient(ellipse 75% 55% at 50% 42%, rgba(16, 60, 128, 0.28) 0%, rgba(7, 21, 43, 0.45) 48%, #030711 100%),
+    #030711;
+}
+
+.hairline-panel {
+  background: rgba(7, 21, 43, 0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--line-subtle);
+}
+
+.hairline-card {
+  background: rgba(7, 21, 43, 0.48);
+  border: 1px solid var(--line-subtle);
+}
+
+.hairline-b {
+  border-bottom: 1px solid var(--line-subtle);
+}
+
+.hairline-t {
+  border-top: 1px solid var(--line-subtle);
+}
+
+.hairline-r {
+  border-right: 1px solid var(--line-subtle);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle architectural grid background */
+.arch-grid {
+  background-image:
+    linear-gradient(to right, rgba(84, 214, 245, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(84, 214, 245, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Accessible focus outlines */
+:focus-visible {
+  outline: 1.5px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+/* Custom thin dark scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(3, 7, 17, 0.8);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(84, 214, 245, 0.45);
+}
+
+/* MapLibre popup override for dark architectural theme */
+.maplibregl-popup-content {
+  background: rgba(7, 21, 43, 0.94) !important;
+  color: #f1f5f9 !important;
+  border: 1px solid rgba(84, 214, 245, 0.35) !important;
+  border-radius: 4px !important;
+  padding: 10px 12px !important;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65) !important;
+  font-family: "Inter", sans-serif !important;
+}
+.maplibregl-popup-tip {
+  border-top-color: rgba(7, 21, 43, 0.94) !important;
+}
+.maplibregl-ctrl-attrib {
+  background: rgba(3, 7, 17, 0.72) !important;
+  color: #94a3b8 !important;
+  font-size: 10px !important;
+}
+.maplibregl-ctrl-attrib a {
+  color: #54d6f5 !important;
+}

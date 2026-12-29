@@ -1,0 +1,442 @@
+{
+  "schema_version": "1.0",
+  "pipeline_version": "2.0.0",
+  "updated_at_utc": "2026-12-24T16:58:17.880366+00:00",
+  "datasets": {
+    "landsat_inventory_ward_union": {
+      "dataset_key": "landsat_inventory_ward_union",
+      "path": "data/manifests/landsat_inventory_ward_union.csv",
+      "source": "LANDSAT/LC08/C02/T1_L2 + LANDSAT/LC09/C02/T1_L2",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:46:02.152842+00:00",
+      "file_exists": true,
+      "file_size_bytes": 4244,
+      "sha256": "b4e56ae49fc6195ca138f3c635b7eb2e9f0f6491780beb13b40e1917dad685cf",
+      "record_count": 54,
+      "crs": null,
+      "temporal_coverage": "2022-2026 March-May",
+      "spatial_resolution": "100 m native thermal (delivered 30 m); 30 m optical",
+      "license": null,
+      "param_hash": "f244b5f6fb6ad442",
+      "processing_params": {
+        "processing_level": "L2SP",
+        "years": [
+          2022,
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "months": [
+          3,
+          4,
+          5
+        ],
+        "geometry": "225-ward union",
+        "resolution_metadata": {
+          "thermal_band": "ST_B10",
+          "thermal_native_resolution_m": 100,
+          "thermal_delivered_resolution_m": 30,
+          "thermal_resampling_note": "USGS Collection 2 L2ST delivers ST_B10 on a 30 m grid resampled from 100 m native TIRS thermal imagery. Analytical reductions are executed at 100 m in EPSG:32643 to match effective thermal resolution.",
+          "optical_native_resolution_m": 30,
+          "analytical_reduction_scale_m": 100
+        }
+      },
+      "notes": "Preserves original bbox-based landsat_inventory.csv (62 scenes) untouched."
+    },
+    "era5_land_daily_2022_2026": {
+      "dataset_key": "era5_land_daily_2022_2026",
+      "path": "data/processed/era5_land_daily_bengaluru_2022_2026.csv",
+      "source": "ECMWF/ERA5_LAND/DAILY_AGGR",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:47:53.827363+00:00",
+      "file_exists": true,
+      "file_size_bytes": 76282,
+      "sha256": "c3b1ee31321fec4f81a94af81420d59a559b70424887baaef53e32f672110fe7",
+      "record_count": 460,
+      "crs": null,
+      "temporal_coverage": "2022-2026 March-May (daily)",
+      "spatial_resolution": "~0.1 deg (~11.1 km) \u2014 regional context only",
+      "license": "Copernicus Climate Change Service (C3S) Open License",
+      "param_hash": "8ce1194d758c0fbd",
+      "processing_params": {
+        "years": [
+          2022,
+          2023,
+          2024,
+          2025,
+          2026
+        ],
+        "months": [
+          3,
+          4,
+          5
+        ],
+        "scale_m": 11132
+      },
+      "notes": "Citywide regional meteorological context; not independent ward-level measurements."
+    },
+    "era5_land_seasonal_summary_2022_2026": {
+      "dataset_key": "era5_land_seasonal_summary_2022_2026",
+      "path": "data/processed/era5_land_seasonal_summary_2022_2026.csv",
+      "source": "Derived from era5_land_daily_2022_2026",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:47:53.903361+00:00",
+      "file_exists": true,
+      "file_size_bytes": 1034,
+      "sha256": "72e29c9de719bed04b3ccf267f8372d1c02d625590a81e3741f63a668e5b1045",
+      "record_count": 5,
+      "crs": null,
+      "temporal_coverage": "2022-2026 March-May",
+      "spatial_resolution": "Citywide regional summary",
+      "license": null,
+      "param_hash": null,
+      "processing_params": {},
+      "notes": null
+    },
+    "ward_sentinel2_2025": {
+      "dataset_key": "ward_sentinel2_2025",
+      "path": "data/processed/ward_sentinel2_2025.csv",
+      "source": "COPERNICUS/S2_SR_HARMONIZED",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:48:57.391360+00:00",
+      "file_exists": true,
+      "file_size_bytes": 45483,
+      "sha256": "3b7048cb5b593b2d6c2a346fed08adf5ed0f830e89b68d56d008fae0a4b3f109",
+      "record_count": 225,
+      "crs": "EPSG:32643",
+      "temporal_coverage": "2025-03-01 to 2025-05-31",
+      "spatial_resolution": "10 m optical / 20 m SWIR native (reduced at 20 m)",
+      "license": "Copernicus Open Access (free & open)",
+      "param_hash": "b647b42ef8f2c8ea",
+      "processing_params": {
+        "year": 2025,
+        "months": [
+          3,
+          4,
+          5
+        ],
+        "cloud_filter_pct": 80,
+        "masking": "SCL in {4,5,6} AND QA60 bits 10,11 clear",
+        "native_optical_res_m": 10,
+        "native_swir_res_m": 20,
+        "reduction_scale_m": 20,
+        "unmask_same_footprint": false,
+        "scene_count": 39
+      },
+      "notes": null
+    },
+    "ward_osm_context": {
+      "dataset_key": "ward_osm_context",
+      "path": "data/processed/ward_osm_context.csv",
+      "source": "OpenStreetMap via Overpass API",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:49:35.053925+00:00",
+      "file_exists": true,
+      "file_size_bytes": 29184,
+      "sha256": "05984b3a7b9731a68d3d05fa75fe25a5504238381fe28cb83b940a3f229fe554",
+      "record_count": 225,
+      "crs": "EPSG:32643",
+      "temporal_coverage": "2026-12-24",
+      "spatial_resolution": "Vector features aggregated to 225 wards",
+      "license": "ODbL 1.0",
+      "param_hash": "e8aafb410bfabd99",
+      "processing_params": {
+        "layers": [
+          "parks",
+          "public_facilities",
+          "major_roads"
+        ],
+        "crs": "EPSG:32643"
+      },
+      "notes": "Parks, major roads (motorway-tertiary), and public facility proxies. Building footprints excluded due to Overpass size limits."
+    },
+    "modis_validation_strict_2025": {
+      "dataset_key": "modis_validation_strict_2025",
+      "path": "data/processed/modis_validation_strict_2025.csv",
+      "source": "LANDSAT C2 L2SP vs MODIS/061/MOD11A1",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:49:55.898712+00:00",
+      "file_exists": true,
+      "file_size_bytes": 873555,
+      "sha256": "02303b71f928a85a78b4f53e0d93ca86eee5749d78ac8dabe7eb0ecce652a344",
+      "record_count": 2382,
+      "crs": "MODIS Sinusoidal (native)",
+      "temporal_coverage": "2025 March-May matched dates",
+      "spatial_resolution": "1 km native MODIS grid",
+      "license": null,
+      "param_hash": "4b9092bcac6b78da",
+      "processing_params": {
+        "min_landsat_coverage": 0.8,
+        "aggregation": "area-weighted reduceResolution(mean) to native MODIS sinusoidal grid",
+        "modis_qc": "mandatory_qa==0 & lst_err<=1 (<=2K)"
+      },
+      "notes": null
+    },
+    "modis_daily_validation_strict_2025": {
+      "dataset_key": "modis_daily_validation_strict_2025",
+      "path": "data/processed/modis_daily_validation_strict_2025.csv",
+      "source": "Derived from modis_validation_strict_2025",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:49:55.947200+00:00",
+      "file_exists": true,
+      "file_size_bytes": 2425,
+      "sha256": "9c5c46e2e5794f19d19f677d7d1d1732ddf662e5fc45e3cccb2ba3043b761b17",
+      "record_count": 7,
+      "crs": null,
+      "temporal_coverage": "2025 March-May matched dates",
+      "spatial_resolution": null,
+      "license": null,
+      "param_hash": null,
+      "processing_params": {},
+      "notes": null
+    },
+    "ward_dynamic_world_2025": {
+      "dataset_key": "ward_dynamic_world_2025",
+      "path": "data/processed/ward_dynamic_world_2025.csv",
+      "source": "GOOGLE/DYNAMICWORLD/V1",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:50:42.333978+00:00",
+      "file_exists": true,
+      "file_size_bytes": 97772,
+      "sha256": "dd3487c424d6da9751478e6996a1d18d7f88e97782b0a0ac7fa80e3d33611330",
+      "record_count": 225,
+      "crs": "EPSG:32643",
+      "temporal_coverage": "2025-03-01 to 2025-05-31",
+      "spatial_resolution": "10 m native (reduced at 20 m)",
+      "license": "CC BY 4.0 (Google / WRI)",
+      "param_hash": "fb1f00846187e831",
+      "processing_params": {
+        "year": 2025,
+        "months": [
+          3,
+          4,
+          5
+        ],
+        "classes": [
+          "water",
+          "trees",
+          "grass",
+          "flooded_vegetation",
+          "crops",
+          "shrub_and_scrub",
+          "built",
+          "bare",
+          "snow_and_ice"
+        ],
+        "native_res_m": 10,
+        "reduction_scale_m": 20,
+        "image_count": 26
+      },
+      "notes": null
+    },
+    "ward_hotspot_sensitivity_70": {
+      "dataset_key": "ward_hotspot_sensitivity_70",
+      "path": "data/processed/ward_hotspot_sensitivity_70.csv",
+      "source": "LANDSAT/LC08/C02/T1_L2 + LANDSAT/LC09/C02/T1_L2",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:52:51.337679+00:00",
+      "file_exists": true,
+      "file_size_bytes": 31128,
+      "sha256": "0d983f1d1a72d28d23d6c3339021cc8fe0f5188e531693c04537d242a24d7c55",
+      "record_count": 225,
+      "crs": "EPSG:32643",
+      "temporal_coverage": "2022-2026 March-May",
+      "spatial_resolution": null,
+      "license": null,
+      "param_hash": "e5a73161626141e5",
+      "processing_params": {
+        "coverage_threshold": 0.7,
+        "hotspot_percentile": 90,
+        "min_valid_observations": 3,
+        "year_balanced_min_years": 3,
+        "retained_scenes": 32,
+        "year_counts": {
+          "2022": 5,
+          "2023": 4,
+          "2024": 8,
+          "2025": 7,
+          "2026": 8
+        }
+      },
+      "notes": null
+    },
+    "ward_hotspot_sensitivity_80": {
+      "dataset_key": "ward_hotspot_sensitivity_80",
+      "path": "data/processed/ward_hotspot_sensitivity_80.csv",
+      "source": "LANDSAT/LC08/C02/T1_L2 + LANDSAT/LC09/C02/T1_L2",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:54:01.354321+00:00",
+      "file_exists": true,
+      "file_size_bytes": 31114,
+      "sha256": "02879ea6797fefdb482905b89fb2f1c2011645f49fa78c320ba17db483dbb890",
+      "record_count": 225,
+      "crs": "EPSG:32643",
+      "temporal_coverage": "2022-2026 March-May",
+      "spatial_resolution": null,
+      "license": null,
+      "param_hash": "7c2492c6023c116c",
+      "processing_params": {
+        "coverage_threshold": 0.8,
+        "hotspot_percentile": 90,
+        "min_valid_observations": 3,
+        "year_balanced_min_years": 3,
+        "retained_scenes": 31,
+        "year_counts": {
+          "2022": 5,
+          "2023": 4,
+          "2024": 8,
+          "2025": 6,
+          "2026": 8
+        }
+      },
+      "notes": null
+    },
+    "ward_hotspot_sensitivity_90": {
+      "dataset_key": "ward_hotspot_sensitivity_90",
+      "path": "data/processed/ward_hotspot_sensitivity_90.csv",
+      "source": "LANDSAT/LC08/C02/T1_L2 + LANDSAT/LC09/C02/T1_L2",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:55:22.190669+00:00",
+      "file_exists": true,
+      "file_size_bytes": 30511,
+      "sha256": "67cbcad971da8fc4ae83f636ffb0bcd42a47c6cdb847ad1e2a106316dcbe16cb",
+      "record_count": 225,
+      "crs": "EPSG:32643",
+      "temporal_coverage": "2022-2026 March-May",
+      "spatial_resolution": null,
+      "license": null,
+      "param_hash": "fa68648020d0c4e9",
+      "processing_params": {
+        "coverage_threshold": 0.9,
+        "hotspot_percentile": 90,
+        "min_valid_observations": 3,
+        "year_balanced_min_years": 3,
+        "retained_scenes": 28,
+        "year_counts": {
+          "2022": 4,
+          "2023": 4,
+          "2024": 8,
+          "2025": 6,
+          "2026": 6
+        }
+      },
+      "notes": null
+    },
+    "ward_master_2025": {
+      "dataset_key": "ward_master_2025",
+      "path": "data/processed/ward_master_2025.csv",
+      "source": "Integrated HEATWISE 2025 ward master table",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:56:41.420732+00:00",
+      "file_exists": true,
+      "file_size_bytes": 313254,
+      "sha256": "78106db53eebc3d662bae76350b98ceade364dec3fade74f6ad526b3d4f70e17",
+      "record_count": 225,
+      "crs": "EPSG:4326 attributes / EPSG:32643 area metrics",
+      "temporal_coverage": "2025 March-May baseline (+ 2022-2026 history)",
+      "spatial_resolution": null,
+      "license": null,
+      "param_hash": "4becf87c0e06a57e",
+      "processing_params": {
+        "formula": "P = 100 * (0.45 * H + 0.25 * V + 0.30 * E)",
+        "normalization": {
+          "method": "quantile_clipped_minmax",
+          "low_quantile": 0.02,
+          "high_quantile": 0.98,
+          "H_params": {
+            "lo": 36.15369933911912,
+            "hi": 40.326244272915396,
+            "constant": 0.0
+          },
+          "V_params": {
+            "lo": 0.12162664348305965,
+            "hi": 0.4327809245989144,
+            "constant": 0.0
+          },
+          "E_params": {
+            "lo": 441.6861423317662,
+            "hi": 83278.15940554076,
+            "constant": 0.0
+          }
+        }
+      },
+      "notes": null
+    },
+    "ward_master_2025_geojson": {
+      "dataset_key": "ward_master_2025_geojson",
+      "path": "data/processed/ward_master_2025.geojson",
+      "source": "Integrated HEATWISE 2025 ward master GeoJSON",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:56:41.476381+00:00",
+      "file_exists": true,
+      "file_size_bytes": 3522866,
+      "sha256": "2356ab4306c1392222601135b44159de48dc39091b0f3ec9d407dc534a52549a",
+      "record_count": 225,
+      "crs": "EPSG:4326",
+      "temporal_coverage": null,
+      "spatial_resolution": null,
+      "license": null,
+      "param_hash": null,
+      "processing_params": {},
+      "notes": null
+    },
+    "priority_sensitivity": {
+      "dataset_key": "priority_sensitivity",
+      "path": "data/processed/priority_sensitivity.csv",
+      "source": "Weight, normalization, and NDVI-source sensitivity analysis",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:56:41.548710+00:00",
+      "file_exists": true,
+      "file_size_bytes": 58167,
+      "sha256": "786122b3f47960e6c3c155871c25ec332ebb8da664760d66ff565bdb0de2311d",
+      "record_count": 225,
+      "crs": null,
+      "temporal_coverage": null,
+      "spatial_resolution": null,
+      "license": null,
+      "param_hash": null,
+      "processing_params": {},
+      "notes": null
+    },
+    "intervention_recommendations": {
+      "dataset_key": "intervention_recommendations",
+      "path": "data/processed/intervention_recommendations.csv",
+      "source": "HEATWISE Phase F rule-based suitability engine",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:56:42.867267+00:00",
+      "file_exists": true,
+      "file_size_bytes": 1004410,
+      "sha256": "38382b82d8d1138ff7ecebde2952b3f661e0efdab31e93ff64898817ff2095a9",
+      "record_count": 1575,
+      "crs": null,
+      "temporal_coverage": null,
+      "spatial_resolution": null,
+      "license": null,
+      "param_hash": "3b85723991da7cce",
+      "processing_params": {
+        "n_interventions": 7,
+        "wards": 225
+      },
+      "notes": "Suitability scores reflect contextual fit, NOT demonstrated \u00b0C cooling effectiveness. All capacities are proxies."
+    },
+    "optimization_scenarios": {
+      "dataset_key": "optimization_scenarios",
+      "path": "data/processed/optimization_scenarios.json",
+      "source": "HEATWISE Phase G SciPy MILP optimizer",
+      "version": "2.0.0",
+      "recorded_at_utc": "2026-12-24T16:58:17.880366+00:00",
+      "file_exists": true,
+      "file_size_bytes": 27897,
+      "sha256": "41126b4e529535a83bb1d6eaa2938f26fed5081d6e37927e89158ee173d73991",
+      "record_count": 4,
+      "crs": null,
+      "temporal_coverage": null,
+      "spatial_resolution": null,
+      "license": null,
+      "param_hash": null,
+      "processing_params": {},
+      "notes": "Illustrative scenario budgets (25, 50, 100, 250 Cr INR) compared against greedy baseline."
+    }
+  }
+}

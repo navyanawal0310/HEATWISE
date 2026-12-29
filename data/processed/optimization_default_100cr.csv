@@ -1,0 +1,107 @@
+ward_id,ward_name,priority_rank,priority_score,intervention_type,intervention_name,suitability_score,allocated_quantity,capacity_unit,max_capacity_proxy,unit_cost_lakh_illustrative,expenditure_lakh_illustrative,scenario_utility_value
+27,Lingadheeranahalli,34,75.94,cool_roofs,Cool Roofs (High-Albedo Coatings),86.14,70.33,ha roof proxy,70.33,12.0,843.96,736.0417
+161,Silver Jublee Park,5,91.36,shaded_pedestrian_corridors,Shaded Pedestrian Corridors,92.84,5.61,km corridor proxy,5.61,60.0,336.6,295.029
+24,Hegganahalli,9,86.01,cool_roofs,Cool Roofs (High-Albedo Coatings),91.35,26.03,ha roof proxy,26.03,12.0,312.36,327.2361
+161,Silver Jublee Park,5,91.36,cool_roofs,Cool Roofs (High-Albedo Coatings),95.62,24.38,ha roof proxy,24.38,12.0,292.56,340.7718
+77,Nagavara,10,85.91,cool_roofs,Cool Roofs (High-Albedo Coatings),85.77,24.22,ha roof proxy,24.22,12.0,290.64,285.5475
+160,Dharmaraya Swamy Temple,17,82.4,cool_roofs,Cool Roofs (High-Albedo Coatings),86.54,24.08,ha roof proxy,24.08,12.0,288.96,274.7228
+78,HBR Layout,13,84.1,cool_roofs,Cool Roofs (High-Albedo Coatings),85.52,22.25,ha roof proxy,22.25,12.0,267.0,256.0435
+25,Sunkadakatte,11,85.82,cool_roofs,Cool Roofs (High-Albedo Coatings),91.9,20.86,ha roof proxy,20.86,12.0,250.32,263.2465
+64,Vishwanath Nagenahalli,18,82.07,cool_roofs,Cool Roofs (High-Albedo Coatings),85.96,19.43,ha roof proxy,19.43,12.0,233.16,219.3128
+138,Kaveripura,7,87.65,cool_roofs,Cool Roofs (High-Albedo Coatings),85.81,19.33,ha roof proxy,19.33,12.0,231.96,232.6036
+53,Vrisabhavathi Nagar,2,95.1,cool_roofs,Cool Roofs (High-Albedo Coatings),93.92,17.24,ha roof proxy,17.24,12.0,206.88,246.3877
+128,Chickpete,24,79.78,cool_roofs,Cool Roofs (High-Albedo Coatings),84.0,16.66,ha roof proxy,16.66,12.0,199.92,178.6273
+23,Rajagopal Nagar,23,79.85,cool_roofs,Cool Roofs (High-Albedo Coatings),82.69,16.63,ha roof proxy,16.63,12.0,199.56,175.6805
+126,Binnipete,26,77.49,cool_roofs,Cool Roofs (High-Albedo Coatings),82.98,15.01,ha roof proxy,15.01,12.0,180.12,154.4142
+157,K R Market,15,83.27,cool_roofs,Cool Roofs (High-Albedo Coatings),90.92,14.9,ha roof proxy,14.9,12.0,178.8,180.5049
+83,Subbayyanapalya,22,79.98,cool_roofs,Cool Roofs (High-Albedo Coatings),85.78,14.75,ha roof proxy,14.75,12.0,177.0,161.9163
+139,Mudalapalya,14,83.83,cool_roofs,Cool Roofs (High-Albedo Coatings),84.62,13.57,ha roof proxy,13.57,12.0,162.84,154.0073
+148,New Guddadahalli,16,83.0,cool_roofs,Cool Roofs (High-Albedo Coatings),87.06,13.01,ha roof proxy,13.01,12.0,156.12,150.4089
+27,Lingadheeranahalli,34,75.94,public_cooling_facilities,Public Cooling Facilities & Hydration,77.1,6.0,facilities (proxy),6.0,25.0,150.0,147.5337
+129,Dayananda Nagar,21,80.25,cool_roofs,Cool Roofs (High-Albedo Coatings),82.98,11.7,ha roof proxy,11.7,12.0,140.4,124.6562
+127,Cottonpete,19,81.62,cool_roofs,Cool Roofs (High-Albedo Coatings),79.73,11.37,ha roof proxy,11.37,12.0,136.44,118.3869
+42,Srigandhadakaval,31,76.3,public_cooling_facilities,Public Cooling Facilities & Hydration,81.85,5.0,facilities (proxy),5.0,25.0,125.0,131.1534
+70,Kushal Nagar,6,89.44,cool_roofs,Cool Roofs (High-Albedo Coatings),88.4,10.2,ha roof proxy,10.2,12.0,122.4,129.0326
+71,Muneshwara Nagar,4,92.79,cool_roofs,Cool Roofs (High-Albedo Coatings),92.97,10.14,ha roof proxy,10.14,12.0,121.68,139.9578
+135,Dr. Raj Kumar Agrahara Dasarahalli,27,77.3,cool_roofs,Cool Roofs (High-Albedo Coatings),82.95,9.273,ha roof proxy,20.88,12.0,111.276,95.1293
+72,Devara Jeevanahalli,12,84.43,cool_roofs,Cool Roofs (High-Albedo Coatings),80.48,8.95,ha roof proxy,8.95,12.0,107.4,97.2974
+22,Peenya Industrial Area,42,72.12,public_cooling_facilities,Public Cooling Facilities & Hydration,76.0,4.0,facilities (proxy),4.0,25.0,100.0,92.0891
+77,Nagavara,10,85.91,urban_tree_planting,Urban Tree Planting,80.64,1148.0,trees (proxy),1148.0,0.08,91.84,95.4334
+78,HBR Layout,13,84.1,urban_tree_planting,Urban Tree Planting,78.92,1148.0,trees (proxy),1148.0,0.08,91.84,91.4313
+144,Kempapura Agrahara,3,92.85,cool_roofs,Cool Roofs (High-Albedo Coatings),90.84,7.42,ha roof proxy,7.42,12.0,89.04,100.1332
+24,Hegganahalli,9,86.01,urban_tree_planting,Urban Tree Planting,79.12,1093.0,trees (proxy),1093.0,0.08,87.44,89.2592
+138,Kaveripura,7,87.65,urban_tree_planting,Urban Tree Planting,80.5,1025.0,trees (proxy),1025.0,0.08,82.0,86.7867
+154,Rayapuram,8,87.06,cool_roofs,Cool Roofs (High-Albedo Coatings),87.56,6.32,ha roof proxy,6.32,12.0,75.84,77.0809
+161,Silver Jublee Park,5,91.36,public_cooling_facilities,Public Cooling Facilities & Hydration,93.21,3.0,facilities (proxy),3.0,25.0,75.0,107.3044
+138,Kaveripura,7,87.65,public_cooling_facilities,Public Cooling Facilities & Hydration,90.22,3.0,facilities (proxy),3.0,25.0,75.0,99.6347
+24,Hegganahalli,9,86.01,public_cooling_facilities,Public Cooling Facilities & Hydration,87.94,3.0,facilities (proxy),3.0,25.0,75.0,95.3007
+77,Nagavara,10,85.91,public_cooling_facilities,Public Cooling Facilities & Hydration,86.01,3.0,facilities (proxy),3.0,25.0,75.0,93.1072
+78,HBR Layout,13,84.1,public_cooling_facilities,Public Cooling Facilities & Hydration,85.35,3.0,facilities (proxy),3.0,25.0,75.0,90.4452
+160,Dharmaraya Swamy Temple,17,82.4,public_cooling_facilities,Public Cooling Facilities & Hydration,87.79,3.0,facilities (proxy),3.0,25.0,75.0,91.1407
+64,Vishwanath Nagenahalli,18,82.07,public_cooling_facilities,Public Cooling Facilities & Hydration,87.4,3.0,facilities (proxy),3.0,25.0,75.0,90.383
+135,Dr. Raj Kumar Agrahara Dasarahalli,27,77.3,public_cooling_facilities,Public Cooling Facilities & Hydration,86.72,3.0,facilities (proxy),3.0,25.0,75.0,84.4604
+19,T Dasarahalli,43,70.99,public_cooling_facilities,Public Cooling Facilities & Hydration,76.43,3.0,facilities (proxy),3.0,25.0,75.0,68.3626
+69,Kaval Bairasandra,52,68.61,public_cooling_facilities,Public Cooling Facilities & Hydration,79.5,3.0,facilities (proxy),3.0,25.0,75.0,68.7264
+21,Chokkasandra,55,68.05,public_cooling_facilities,Public Cooling Facilities & Hydration,75.74,3.0,facilities (proxy),3.0,25.0,75.0,64.9424
+123,Gandhinagar,60,66.73,public_cooling_facilities,Public Cooling Facilities & Hydration,77.32,3.0,facilities (proxy),3.0,25.0,75.0,65.006
+153,Padarayanapura,1,97.01,cool_roofs,Cool Roofs (High-Albedo Coatings),94.09,6.06,ha roof proxy,6.06,12.0,72.72,88.5029
+160,Dharmaraya Swamy Temple,17,82.4,urban_tree_planting,Urban Tree Planting,72.94,888.0,trees (proxy),888.0,0.08,71.04,64.0438
+161,Silver Jublee Park,5,91.36,urban_tree_planting,Urban Tree Planting,82.23,875.0,trees (proxy),875.0,0.08,70.0,78.8823
+25,Sunkadakatte,11,85.82,urban_tree_planting,Urban Tree Planting,80.25,738.0,trees (proxy),738.0,0.08,59.04,60.9955
+23,Rajagopal Nagar,23,79.85,urban_tree_planting,Urban Tree Planting,73.52,689.0,trees (proxy),689.0,0.08,55.12,48.5368
+64,Vishwanath Nagenahalli,18,82.07,urban_tree_planting,Urban Tree Planting,72.46,687.0,trees (proxy),687.0,0.08,54.96,49.0279
+53,Vrisabhavathi Nagar,2,95.1,public_cooling_facilities,Public Cooling Facilities & Hydration,96.19,2.0,facilities (proxy),2.0,25.0,50.0,76.8396
+25,Sunkadakatte,11,85.82,public_cooling_facilities,Public Cooling Facilities & Hydration,85.77,2.0,facilities (proxy),2.0,25.0,50.0,61.8291
+139,Mudalapalya,14,83.83,public_cooling_facilities,Public Cooling Facilities & Hydration,88.93,2.0,facilities (proxy),2.0,25.0,50.0,62.6155
+157,K R Market,15,83.27,public_cooling_facilities,Public Cooling Facilities & Hydration,88.46,2.0,facilities (proxy),2.0,25.0,50.0,61.8793
+148,New Guddadahalli,16,83.0,public_cooling_facilities,Public Cooling Facilities & Hydration,88.11,2.0,facilities (proxy),2.0,25.0,50.0,61.426
+127,Cottonpete,19,81.62,public_cooling_facilities,Public Cooling Facilities & Hydration,92.31,2.0,facilities (proxy),2.0,25.0,50.0,63.2944
+129,Dayananda Nagar,21,80.25,public_cooling_facilities,Public Cooling Facilities & Hydration,86.98,2.0,facilities (proxy),2.0,25.0,50.0,58.6366
+83,Subbayyanapalya,22,79.98,public_cooling_facilities,Public Cooling Facilities & Hydration,80.79,2.0,facilities (proxy),2.0,25.0,50.0,54.2767
+23,Rajagopal Nagar,23,79.85,public_cooling_facilities,Public Cooling Facilities & Hydration,83.56,2.0,facilities (proxy),2.0,25.0,50.0,56.0429
+128,Chickpete,24,79.78,public_cooling_facilities,Public Cooling Facilities & Hydration,78.77,2.0,facilities (proxy),2.0,25.0,50.0,52.7859
+40,Chowdeshwari Nagar,25,77.53,public_cooling_facilities,Public Cooling Facilities & Hydration,81.55,2.0,facilities (proxy),2.0,25.0,50.0,53.1097
+126,Binnipete,26,77.49,public_cooling_facilities,Public Cooling Facilities & Hydration,79.54,2.0,facilities (proxy),2.0,25.0,50.0,51.7745
+197,Srinagar,28,77.14,public_cooling_facilities,Public Cooling Facilities & Hydration,84.31,2.0,facilities (proxy),2.0,25.0,50.0,54.6254
+65,Manorayanapalya,29,76.64,public_cooling_facilities,Public Cooling Facilities & Hydration,82.37,2.0,facilities (proxy),2.0,25.0,50.0,53.0279
+39,Laggere,30,76.46,public_cooling_facilities,Public Cooling Facilities & Hydration,82.27,2.0,facilities (proxy),2.0,25.0,50.0,52.8418
+66,Chamundi Nagara,33,76.09,public_cooling_facilities,Public Cooling Facilities & Hydration,81.16,2.0,facilities (proxy),2.0,25.0,50.0,51.8739
+140,Maruthi Mandir ward,35,75.17,public_cooling_facilities,Public Cooling Facilities & Hydration,83.86,2.0,facilities (proxy),2.0,25.0,50.0,52.9507
+159,Azad Nagar,37,73.98,public_cooling_facilities,Public Cooling Facilities & Hydration,85.34,2.0,facilities (proxy),2.0,25.0,50.0,53.0368
+152,Avalahalli,38,73.92,public_cooling_facilities,Public Cooling Facilities & Hydration,78.4,2.0,facilities (proxy),2.0,25.0,50.0,48.6789
+130,Sriramamandir,39,73.4,public_cooling_facilities,Public Cooling Facilities & Hydration,85.64,2.0,facilities (proxy),2.0,25.0,50.0,52.8036
+122,Dattatreya Temple,40,73.13,public_cooling_facilities,Public Cooling Facilities & Hydration,83.73,2.0,facilities (proxy),2.0,25.0,50.0,51.4379
+60,Gayithri Nagar,41,72.16,public_cooling_facilities,Public Cooling Facilities & Hydration,78.86,2.0,facilities (proxy),2.0,25.0,50.0,47.7997
+84,Lingarajapura,46,69.06,public_cooling_facilities,Public Cooling Facilities & Hydration,77.97,2.0,facilities (proxy),2.0,25.0,50.0,45.2305
+158,Chamrajapet,47,69.01,public_cooling_facilities,Public Cooling Facilities & Hydration,78.95,2.0,facilities (proxy),2.0,25.0,50.0,45.7703
+125,Okalipuram,49,68.67,public_cooling_facilities,Public Cooling Facilities & Hydration,81.71,2.0,facilities (proxy),2.0,25.0,50.0,47.1321
+146,Hosahalli,50,68.67,public_cooling_facilities,Public Cooling Facilities & Hydration,79.5,2.0,facilities (proxy),2.0,25.0,50.0,45.8556
+119,Shivaji Nagar,51,68.66,public_cooling_facilities,Public Cooling Facilities & Hydration,79.36,2.0,facilities (proxy),2.0,25.0,50.0,45.7713
+120,Bharathi Nagar,53,68.45,public_cooling_facilities,Public Cooling Facilities & Hydration,78.73,2.0,facilities (proxy),2.0,25.0,50.0,45.2698
+51,Shankar Matt,54,68.15,public_cooling_facilities,Public Cooling Facilities & Hydration,79.12,2.0,facilities (proxy),2.0,25.0,50.0,45.2927
+52,Shakthi Ganapathi Nagar,58,67.3,public_cooling_facilities,Public Cooling Facilities & Hydration,76.95,2.0,facilities (proxy),2.0,25.0,50.0,43.5026
+124,Subhash Nagar,59,67.25,public_cooling_facilities,Public Cooling Facilities & Hydration,76.75,2.0,facilities (proxy),2.0,25.0,50.0,43.3553
+157,K R Market,15,83.27,urban_tree_planting,Urban Tree Planting,74.72,593.0,trees (proxy),593.0,0.08,47.44,44.2798
+53,Vrisabhavathi Nagar,2,95.1,urban_tree_planting,Urban Tree Planting,84.67,557.0,trees (proxy),557.0,0.08,44.56,53.8229
+153,Padarayanapura,1,97.01,green_spaces,Green Spaces & Pocket Parks,83.72,0.5,ha park proxy,0.5,80.0,40.0,35.7347
+79,Kadugondanahalli,20,81.04,urban_tree_planting,Urban Tree Planting,76.58,500.0,trees (proxy),500.0,0.08,40.0,37.2344
+128,Chickpete,24,79.78,urban_tree_planting,Urban Tree Planting,76.17,472.0,trees (proxy),472.0,0.08,37.76,34.4183
+83,Subbayyanapalya,22,79.98,urban_tree_planting,Urban Tree Planting,75.39,467.0,trees (proxy),467.0,0.08,37.36,33.7899
+72,Devara Jeevanahalli,12,84.43,urban_tree_planting,Urban Tree Planting,77.92,460.0,trees (proxy),460.0,0.08,36.8,36.314
+148,New Guddadahalli,16,83.0,urban_tree_planting,Urban Tree Planting,73.68,459.0,trees (proxy),459.0,0.08,36.72,33.683
+139,Mudalapalya,14,83.83,urban_tree_planting,Urban Tree Planting,73.53,424.0,trees (proxy),424.0,0.08,33.92,31.3585
+153,Padarayanapura,1,97.01,shaded_pedestrian_corridors,Shaded Pedestrian Corridors,85.93,0.55,km corridor proxy,0.55,60.0,33.0,28.4251
+70,Kushal Nagar,6,89.44,urban_tree_planting,Urban Tree Planting,83.6,411.0,trees (proxy),411.0,0.08,32.88,36.8788
+71,Muneshwara Nagar,4,92.79,urban_tree_planting,Urban Tree Planting,84.55,361.0,trees (proxy),361.0,0.08,28.88,33.9844
+153,Padarayanapura,1,97.01,public_cooling_facilities,Public Cooling Facilities & Hydration,97.34,1.0,facilities (proxy),1.0,25.0,25.0,39.6604
+144,Kempapura Agrahara,3,92.85,public_cooling_facilities,Public Cooling Facilities & Hydration,93.94,1.0,facilities (proxy),1.0,25.0,25.0,36.633
+71,Muneshwara Nagar,4,92.79,public_cooling_facilities,Public Cooling Facilities & Hydration,93.31,1.0,facilities (proxy),1.0,25.0,25.0,36.365
+70,Kushal Nagar,6,89.44,public_cooling_facilities,Public Cooling Facilities & Hydration,88.34,1.0,facilities (proxy),1.0,25.0,25.0,33.1836
+154,Rayapuram,8,87.06,public_cooling_facilities,Public Cooling Facilities & Hydration,92.62,1.0,facilities (proxy),1.0,25.0,25.0,33.8652
+72,Devara Jeevanahalli,12,84.43,public_cooling_facilities,Public Cooling Facilities & Hydration,87.92,1.0,facilities (proxy),1.0,25.0,25.0,31.1784
+79,Kadugondanahalli,20,81.04,public_cooling_facilities,Public Cooling Facilities & Hydration,82.35,1.0,facilities (proxy),1.0,25.0,25.0,28.0286
+155,Devaraj Urs Nagar,32,76.24,public_cooling_facilities,Public Cooling Facilities & Hydration,82.89,1.0,facilities (proxy),1.0,25.0,25.0,26.5441
+168,Nilasandra,36,74.53,public_cooling_facilities,Public Cooling Facilities & Hydration,72.57,1.0,facilities (proxy),1.0,25.0,25.0,22.7144
+144,Kempapura Agrahara,3,92.85,urban_tree_planting,Urban Tree Planting,83.41,237.0,trees (proxy),237.0,0.08,18.96,22.026
+154,Rayapuram,8,87.06,urban_tree_planting,Urban Tree Planting,75.84,211.0,trees (proxy),211.0,0.08,16.88,16.7185
+153,Padarayanapura,1,97.01,urban_tree_planting,Urban Tree Planting,86.63,195.0,trees (proxy),195.0,0.08,15.6,19.664

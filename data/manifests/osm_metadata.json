@@ -1,0 +1,40 @@
+{
+  "retrieved_at_utc": "2026-12-24T16:47:27.151980+00:00",
+  "license": "OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright)",
+  "bbox_wsen": [
+    12.8336251406247,
+    77.4600506989392,
+    13.1426598294131,
+    77.7843613442135
+  ],
+  "layers": {
+    "parks": {
+      "endpoint": "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+      "from_cache": false,
+      "osm_elements": 3307,
+      "valid_polygons": 3307,
+      "timestamp_osm_base": "2026-12-24T16:46:31Z"
+    },
+    "public_facilities": {
+      "endpoint": "https://overpass-api.de/api/interpreter",
+      "from_cache": false,
+      "osm_elements": 4562,
+      "valid_points": 4562,
+      "timestamp_osm_base": "2026-12-24T16:47:30Z"
+    },
+    "major_roads": {
+      "endpoint": "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+      "from_cache": false,
+      "osm_elements": 13937,
+      "valid_lines": 13937,
+      "timestamp_osm_base": "2026-12-24T16:47:30Z"
+    }
+  },
+  "completeness_limitations": [
+    "OpenStreetMap coverage varies by neighbourhood; informal settlements and peripheral wards may be under-mapped.",
+    "Building footprints were NOT downloaded exhaustively from Overpass to avoid timeouts; GHSL built_surface_m2 and Dynamic World built probability serve as complete citywide built-up proxies.",
+    "Major road query captures motorway/trunk/primary/secondary/tertiary classes only (excludes residential/service alleys).",
+    "Public cooling facilities represent amenity proxies (hospitals, clinics, schools, libraries, community centres, drinking water, shelters) and do NOT guarantee active air-conditioned cooling access."
+  ],
+  "status": "success"
+}

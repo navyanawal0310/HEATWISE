@@ -1,0 +1,305 @@
+{
+  "total_scenes_evaluated": 49,
+  "thresholds": {
+    "cov_70": {
+      "threshold": 0.7,
+      "retained_scenes": 32,
+      "excluded_scenes": 17,
+      "year_counts": {
+        "2022": 5,
+        "2023": 4,
+        "2024": 8,
+        "2025": 7,
+        "2026": 8
+      },
+      "min_year_scenes": 4,
+      "max_year_scenes": 8,
+      "top_5_pooled": [
+        {
+          "ward_id": 96,
+          "ward_name": "HAL Airport",
+          "hotspot_persistence_pooled_pct": 36.51909389851375
+        },
+        {
+          "ward_id": 138,
+          "ward_name": "Kaveripura",
+          "hotspot_persistence_pooled_pct": 33.819931816592245
+        },
+        {
+          "ward_id": 31,
+          "ward_name": "Bande Mutt",
+          "hotspot_persistence_pooled_pct": 28.053389064230533
+        },
+        {
+          "ward_id": 22,
+          "ward_name": "Peenya Industrial Area",
+          "hotspot_persistence_pooled_pct": 26.206048236351688
+        },
+        {
+          "ward_id": 24,
+          "ward_name": "Hegganahalli",
+          "hotspot_persistence_pooled_pct": 26.16497811460374
+        }
+      ],
+      "top_5_year_balanced": [
+        {
+          "ward_id": 96,
+          "ward_name": "HAL Airport",
+          "hotspot_persistence_year_balanced_pct": 35.72615423624868
+        },
+        {
+          "ward_id": 138,
+          "ward_name": "Kaveripura",
+          "hotspot_persistence_year_balanced_pct": 33.6033683579483
+        },
+        {
+          "ward_id": 22,
+          "ward_name": "Peenya Industrial Area",
+          "hotspot_persistence_year_balanced_pct": 27.948216788272894
+        },
+        {
+          "ward_id": 24,
+          "ward_name": "Hegganahalli",
+          "hotspot_persistence_year_balanced_pct": 27.728271339265437
+        },
+        {
+          "ward_id": 72,
+          "ward_name": "Devara Jeevanahalli",
+          "hotspot_persistence_year_balanced_pct": 26.370808191012983
+        }
+      ]
+    },
+    "cov_80": {
+      "threshold": 0.8,
+      "retained_scenes": 31,
+      "excluded_scenes": 18,
+      "year_counts": {
+        "2022": 5,
+        "2023": 4,
+        "2024": 8,
+        "2025": 6,
+        "2026": 8
+      },
+      "min_year_scenes": 4,
+      "max_year_scenes": 8,
+      "top_5_pooled": [
+        {
+          "ward_id": 96,
+          "ward_name": "HAL Airport",
+          "hotspot_persistence_pooled_pct": 36.666303078363036
+        },
+        {
+          "ward_id": 138,
+          "ward_name": "Kaveripura",
+          "hotspot_persistence_pooled_pct": 33.641863731143204
+        },
+        {
+          "ward_id": 31,
+          "ward_name": "Bande Mutt",
+          "hotspot_persistence_pooled_pct": 28.204871590059255
+        },
+        {
+          "ward_id": 24,
+          "ward_name": "Hegganahalli",
+          "hotspot_persistence_pooled_pct": 26.53119242442251
+        },
+        {
+          "ward_id": 22,
+          "ward_name": "Peenya Industrial Area",
+          "hotspot_persistence_pooled_pct": 26.4074213374127
+        }
+      ],
+      "top_5_year_balanced": [
+        {
+          "ward_id": 96,
+          "ward_name": "HAL Airport",
+          "hotspot_persistence_year_balanced_pct": 35.8442496724055
+        },
+        {
+          "ward_id": 138,
+          "ward_name": "Kaveripura",
+          "hotspot_persistence_year_balanced_pct": 33.538658487151416
+        },
+        {
+          "ward_id": 22,
+          "ward_name": "Peenya Industrial Area",
+          "hotspot_persistence_year_balanced_pct": 28.21443188423065
+        },
+        {
+          "ward_id": 24,
+          "ward_name": "Hegganahalli",
+          "hotspot_persistence_year_balanced_pct": 28.050904469708016
+        },
+        {
+          "ward_id": 72,
+          "ward_name": "Devara Jeevanahalli",
+          "hotspot_persistence_year_balanced_pct": 26.646621651998565
+        }
+      ]
+    },
+    "cov_90": {
+      "threshold": 0.9,
+      "retained_scenes": 28,
+      "excluded_scenes": 21,
+      "year_counts": {
+        "2022": 4,
+        "2023": 4,
+        "2024": 8,
+        "2025": 6,
+        "2026": 6
+      },
+      "min_year_scenes": 4,
+      "max_year_scenes": 8,
+      "top_5_pooled": [
+        {
+          "ward_id": 96,
+          "ward_name": "HAL Airport",
+          "hotspot_persistence_pooled_pct": 36.25370734255735
+        },
+        {
+          "ward_id": 138,
+          "ward_name": "Kaveripura",
+          "hotspot_persistence_pooled_pct": 33.96147685423162
+        },
+        {
+          "ward_id": 31,
+          "ward_name": "Bande Mutt",
+          "hotspot_persistence_pooled_pct": 29.35928193242512
+        },
+        {
+          "ward_id": 24,
+          "ward_name": "Hegganahalli",
+          "hotspot_persistence_pooled_pct": 27.690439693577762
+        },
+        {
+          "ward_id": 22,
+          "ward_name": "Peenya Industrial Area",
+          "hotspot_persistence_pooled_pct": 27.670454160452767
+        }
+      ],
+      "top_5_year_balanced": [
+        {
+          "ward_id": 96,
+          "ward_name": "HAL Airport",
+          "hotspot_persistence_year_balanced_pct": 35.67793069011891
+        },
+        {
+          "ward_id": 138,
+          "ward_name": "Kaveripura",
+          "hotspot_persistence_year_balanced_pct": 33.98706098986533
+        },
+        {
+          "ward_id": 24,
+          "ward_name": "Hegganahalli",
+          "hotspot_persistence_year_balanced_pct": 29.327299021733168
+        },
+        {
+          "ward_id": 22,
+          "ward_name": "Peenya Industrial Area",
+          "hotspot_persistence_year_balanced_pct": 29.124892075296465
+        },
+        {
+          "ward_id": 31,
+          "ward_name": "Bande Mutt",
+          "hotspot_persistence_year_balanced_pct": 27.351095410569755
+        }
+      ]
+    }
+  },
+  "overlap_vs_pooled_80": {
+    "pooled_70": {
+      "spearman_vs_pooled_80": 0.9935861744554229,
+      "top10_overlap_count": 10,
+      "top10_jaccard": 1.0,
+      "top20_overlap_count": 19,
+      "top20_jaccard": 0.9047619047619048
+    },
+    "balanced_70": {
+      "spearman_vs_pooled_80": 0.9910208549414531,
+      "top10_overlap_count": 10,
+      "top10_jaccard": 1.0,
+      "top20_overlap_count": 16,
+      "top20_jaccard": 0.6666666666666666
+    },
+    "pooled_80": {
+      "spearman_vs_pooled_80": 0.9999999999999998,
+      "top10_overlap_count": 10,
+      "top10_jaccard": 1.0,
+      "top20_overlap_count": 20,
+      "top20_jaccard": 1.0
+    },
+    "balanced_80": {
+      "spearman_vs_pooled_80": 0.9966793071424921,
+      "top10_overlap_count": 10,
+      "top10_jaccard": 1.0,
+      "top20_overlap_count": 17,
+      "top20_jaccard": 0.7391304347826086
+    },
+    "pooled_90": {
+      "spearman_vs_pooled_80": 0.9992045929227733,
+      "top10_overlap_count": 10,
+      "top10_jaccard": 1.0,
+      "top20_overlap_count": 19,
+      "top20_jaccard": 0.9047619047619048
+    },
+    "balanced_90": {
+      "spearman_vs_pooled_80": 0.9962526318229201,
+      "top10_overlap_count": 10,
+      "top10_jaccard": 1.0,
+      "top20_overlap_count": 16,
+      "top20_jaccard": 0.6666666666666666
+    }
+  },
+  "spearman_matrix": {
+    "pooled_70": {
+      "pooled_70": 1.0,
+      "balanced_70": 0.9963,
+      "pooled_80": 0.9936,
+      "balanced_80": 0.9913,
+      "pooled_90": 0.9934,
+      "balanced_90": 0.9908
+    },
+    "balanced_70": {
+      "pooled_70": 0.9963,
+      "balanced_70": 1.0,
+      "pooled_80": 0.991,
+      "balanced_80": 0.9953,
+      "pooled_90": 0.992,
+      "balanced_90": 0.9948
+    },
+    "pooled_80": {
+      "pooled_70": 0.9936,
+      "balanced_70": 0.991,
+      "pooled_80": 1.0,
+      "balanced_80": 0.9967,
+      "pooled_90": 0.9992,
+      "balanced_90": 0.9963
+    },
+    "balanced_80": {
+      "pooled_70": 0.9913,
+      "balanced_70": 0.9953,
+      "pooled_80": 0.9967,
+      "balanced_80": 1.0,
+      "pooled_90": 0.9972,
+      "balanced_90": 0.9994
+    },
+    "pooled_90": {
+      "pooled_70": 0.9934,
+      "balanced_70": 0.992,
+      "pooled_80": 0.9992,
+      "balanced_80": 0.9972,
+      "pooled_90": 1.0,
+      "balanced_90": 0.9975
+    },
+    "balanced_90": {
+      "pooled_70": 0.9908,
+      "balanced_70": 0.9948,
+      "pooled_80": 0.9963,
+      "balanced_80": 0.9994,
+      "pooled_90": 0.9975,
+      "balanced_90": 1.0
+    }
+  },
+  "recommended_threshold": 0.8,
+  "recommendation_justification": "80% minimum citywide thermal coverage provides a strong balance between sample depth across all 5 years (retaining far more scenes than 90% while avoiding edge-biased 90th-percentile thresholds possible at 70%). Pooled and year-balanced persistence are reported side-by-side so stakeholders can verify robustness against unequal annual scene counts."
+}

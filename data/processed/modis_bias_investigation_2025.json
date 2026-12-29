@@ -1,0 +1,285 @@
+{
+  "reference_status": "MODIS MOD11A1 v6.1 is an independent satellite LST product, NOT ground truth. No empirical bias subtraction is applied to Landsat.",
+  "min_landsat_coverage_threshold": 0.8,
+  "original_unfiltered_metrics": {
+    "n_samples": 2630,
+    "landsat_mean_c": 38.635255307878744,
+    "modis_mean_c": 32.22125475285174,
+    "mae": 6.415310753037259,
+    "rmse": 6.61961280292787,
+    "bias": 6.414000555027007,
+    "centered_rmse": 1.6370310140005944,
+    "pearson_r": 0.6977038832154949,
+    "pearson_p": 0.0,
+    "spearman_rho": 0.6628810596161293,
+    "spearman_p": 0.0,
+    "n_dates": 7
+  },
+  "all_coverage_metrics": {
+    "n_samples": 2630,
+    "landsat_mean_c": 38.635255307878744,
+    "modis_mean_c": 32.22125475285174,
+    "mae": 6.415310753037257,
+    "rmse": 6.619612802927869,
+    "bias": 6.414000555027007,
+    "centered_rmse": 1.6370310140005955,
+    "pearson_r": 0.6977038832154944,
+    "pearson_p": 0.0,
+    "spearman_rho": 0.6628810596161293,
+    "spearman_p": 0.0,
+    "n_dates": 7
+  },
+  "low_coverage_lt80_metrics": {
+    "n_samples": 248,
+    "landsat_mean_c": 36.66577776766065,
+    "modis_mean_c": 31.49217741935487,
+    "mae": 5.173600348305775,
+    "rmse": 5.358414959034286,
+    "bias": 5.173600348305775,
+    "centered_rmse": 1.3951595999070416,
+    "pearson_r": 0.8056709816737543,
+    "pearson_p": 7.171561285540017e-58,
+    "spearman_rho": 0.7984796561233181,
+    "spearman_p": 3.8670670797915505e-56
+  },
+  "strict_ge80_metrics": {
+    "n_samples": 2382,
+    "landsat_mean_c": 38.840305866222195,
+    "modis_mean_c": 32.2971620486986,
+    "mae": 6.544590425738101,
+    "rmse": 6.737365331992192,
+    "bias": 6.543143817523592,
+    "centered_rmse": 1.6060387915405585,
+    "pearson_r": 0.6826191967752211,
+    "pearson_p": 0.0,
+    "spearman_rho": 0.6469798408051121,
+    "spearman_p": 1.3897358354318893e-282,
+    "n_dates": 7
+  },
+  "strict_ge80_qc_1k_metrics": {
+    "n_samples": 2382,
+    "landsat_mean_c": 38.840305866222195,
+    "modis_mean_c": 32.2971620486986,
+    "mae": 6.544590425738101,
+    "rmse": 6.737365331992192,
+    "bias": 6.543143817523592,
+    "centered_rmse": 1.6060387915405585,
+    "pearson_r": 0.6826191967752211,
+    "pearson_p": 0.0,
+    "spearman_rho": 0.6469798408051121,
+    "spearman_p": 1.3897358354318893e-282
+  },
+  "near_nadir_le20deg_metrics": {
+    "n_samples": 316,
+    "landsat_mean_c": 38.754288663631016,
+    "modis_mean_c": 32.58335443037978,
+    "mae": 6.170934233251245,
+    "rmse": 6.296749373139478,
+    "bias": 6.170934233251245,
+    "centered_rmse": 1.252446947786716,
+    "pearson_r": 0.7320030444241606,
+    "pearson_p": 2.8573295095324674e-54,
+    "spearman_rho": 0.7106091542962767,
+    "spearman_p": 7.210207181295005e-50
+  },
+  "off_nadir_gt35deg_metrics": {
+    "n_samples": 1549,
+    "landsat_mean_c": 38.3408684278711,
+    "modis_mean_c": 31.492169141381567,
+    "mae": 6.850739742887409,
+    "rmse": 7.055077362299824,
+    "bias": 6.848699286489533,
+    "centered_rmse": 1.693940574894291,
+    "pearson_r": 0.601498788995386,
+    "pearson_p": 4.5820940255316067e-153,
+    "spearman_rho": 0.5458547805965613,
+    "spearman_p": 5.389029288837096e-121
+  },
+  "driver_correlations_with_bias": {
+    "view_angle_deg": {
+      "pearson_r": -0.039858875459966456,
+      "pearson_p": 0.0517637082479146,
+      "spearman_rho": -0.10140373364668921,
+      "spearman_p": 7.07571696163879e-07,
+      "mean": 13.330814441645677,
+      "std": 44.250875594191086
+    },
+    "time_diff_min": {
+      "pearson_r": 0.02011948629365692,
+      "pearson_p": 0.32633130538433697,
+      "spearman_rho": 0.10512498413857226,
+      "spearman_p": 2.714487987699183e-07,
+      "mean": 37.32945653512451,
+      "std": 24.86368342941507
+    },
+    "emis_diff_31_minus_st": {
+      "pearson_r": 0.3687036419386073,
+      "pearson_p": 1.3539366310245686e-77,
+      "spearman_rho": 0.3430750549259927,
+      "spearman_p": 9.11893245889381e-67,
+      "mean": 0.010084929291741337,
+      "std": 0.0047989839993890435
+    },
+    "emis_31": {
+      "pearson_r": 0.12395141327227577,
+      "pearson_p": 1.2808170099793267e-09,
+      "spearman_rho": 0.18141111873195065,
+      "spearman_p": 4.522155978024969e-19,
+      "mean": 0.9823383711167087,
+      "std": 0.002611259894381844
+    },
+    "ST_EMIS": {
+      "pearson_r": -0.357569454651087,
+      "pearson_p": 9.09946657694437e-73,
+      "spearman_rho": -0.31075370601730484,
+      "spearman_p": 1.718643218694665e-54,
+      "mean": 0.9722534418249674,
+      "std": 0.004043224344374533
+    },
+    "ST_QA_K": {
+      "pearson_r": -0.02518107721530322,
+      "pearson_p": 0.21924779496452532,
+      "spearman_rho": 0.08643794768555087,
+      "spearman_p": 2.3961910187549533e-05,
+      "mean": 2.8286244381016434,
+      "std": 0.9160824191750871
+    },
+    "NDVI": {
+      "pearson_r": -0.2993366816193758,
+      "pearson_p": 1.6618775890668188e-50,
+      "spearman_rho": -0.25498217045090943,
+      "spearman_p": 1.1522239727620434e-36,
+      "mean": 0.3454517543056245,
+      "std": 0.0800888194672907
+    },
+    "ls_coverage": {
+      "pearson_r": 0.1535161177526492,
+      "pearson_p": 4.9500534524819355e-14,
+      "spearman_rho": 0.17497109917687945,
+      "spearman_p": 7.865007926242239e-18,
+      "mean": 0.9916954327540474,
+      "std": 0.03158564511097051
+    },
+    "ls_intra_std_c": {
+      "pearson_r": -0.23011393082974957,
+      "pearson_p": 5.38147079378219e-30,
+      "spearman_rho": -0.15318493641965847,
+      "spearman_p": 5.614039309327182e-14,
+      "mean": 1.7253918187171353,
+      "std": 0.6829292513880237
+    },
+    "abs_view_angle_deg": {
+      "pearson_r": 0.15980298845942678,
+      "pearson_p": 4.306217557213095e-15,
+      "mean": 43.10831234256927,
+      "std": 16.6378534345997
+    }
+  },
+  "abs_view_angle_bins": [
+    {
+      "angle_bin": "(-0.001, 15.0]",
+      "count": 244,
+      "mean": 6.251515174674017,
+      "std": 1.186988327410815
+    },
+    {
+      "angle_bin": "(15.0, 30.0]",
+      "count": 72,
+      "mean": 5.897854376207411,
+      "std": 1.435753997285466
+    },
+    {
+      "angle_bin": "(30.0, 45.0]",
+      "count": 698,
+      "mean": 5.694640957175742,
+      "std": 1.2112654070779236
+    },
+    {
+      "angle_bin": "(45.0, 70.0]",
+      "count": 1368,
+      "mean": 7.062056993804922,
+      "std": 1.6476507801999103
+    }
+  ],
+  "by_landsat_spacecraft": {
+    "LANDSAT_8": {
+      "n_samples": 2066,
+      "landsat_mean_c": 38.8534624180222,
+      "modis_mean_c": 32.25338818973865,
+      "mae": 6.6017420989355085,
+      "rmse": 6.802242582912407,
+      "bias": 6.600074228283543,
+      "centered_rmse": 1.646063284911681,
+      "pearson_r": 0.682897792424967,
+      "pearson_p": 8.692948185815498e-284,
+      "spearman_rho": 0.6560524958918088,
+      "spearman_p": 1.4849043886530947e-254
+    },
+    "LANDSAT_9": {
+      "n_samples": 316,
+      "landsat_mean_c": 38.754288663631016,
+      "modis_mean_c": 32.58335443037978,
+      "mae": 6.170934233251245,
+      "rmse": 6.296749373139478,
+      "bias": 6.170934233251245,
+      "centered_rmse": 1.252446947786716,
+      "pearson_r": 0.7320030444241606,
+      "pearson_p": 2.8573295095324674e-54,
+      "spearman_rho": 0.7106091542962767,
+      "spearman_p": 7.210207181295005e-50
+    }
+  },
+  "aqua_afternoon_comparison": [
+    {
+      "date": "2025-03-13",
+      "n_pixels": 610,
+      "landsat_mean_c": 38.70505529048429,
+      "aqua_mean_c": 43.84923822529655,
+      "diff_ls_minus_aqua_c": -5.144182934812264,
+      "aqua_view_time_hr": 14.700000000000001,
+      "aqua_view_angle_deg": 33.425136190235854
+    },
+    {
+      "date": "2025-04-14",
+      "n_pixels": 227,
+      "landsat_mean_c": 38.0066815749229,
+      "aqua_mean_c": 38.063581813056274,
+      "diff_ls_minus_aqua_c": -0.05690023813337319,
+      "aqua_view_time_hr": 14.3,
+      "aqua_view_angle_deg": -29.67731867423786
+    }
+  ],
+  "skipped_dates": [
+    {
+      "date": "2025-03-05",
+      "scene_id": "LC09_L2SP_144051_20250305_20250306_02_T1",
+      "reason": "zero_valid_paired_pixels"
+    },
+    {
+      "date": "2025-03-21",
+      "scene_id": "LC09_L2SP_144051_20250321_20250322_02_T1",
+      "reason": "zero_valid_paired_pixels"
+    },
+    {
+      "date": "2025-04-22",
+      "scene_id": "LC09_L2SP_144051_20250422_20250423_02_T1",
+      "reason": "zero_valid_paired_pixels"
+    }
+  ],
+  "emissivity_summary": {
+    "landsat_st_emis_mean": 0.9722534418249674,
+    "modis_emis_31_mean": 0.9823383711167087,
+    "modis_emis_32_mean": 0.9854895046179681,
+    "mean_emis_diff_31_minus_st": 0.010084929291741337,
+    "landsat_st_qa_mean_k": 2.8286244381016434
+  },
+  "timing_summary": {
+    "landsat_solar_hr_mean": 10.34780832260472,
+    "modis_view_time_hr_mean": 9.725650713685978,
+    "time_diff_min_mean": 37.32945653512451,
+    "time_diff_min_range": [
+      3.0617333333333008,
+      74.66173333333342
+    ]
+  }
+}

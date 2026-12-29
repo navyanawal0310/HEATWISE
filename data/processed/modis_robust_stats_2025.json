@@ -1,0 +1,410 @@
+{
+  "method_note": "Spatial block-bootstrap uses 0.04\u00b0 (~4.4 km) grid clusters (1,000 resamples) to widen intervals against spatial autocorrelation. Temporal dependence across only 7 matched dates remains a major statistical limitation: date-stratified within-date correlations are reported instead of relying on pooled i.i.d. p-values.",
+  "n_pixels": 2382,
+  "n_dates": 7,
+  "n_spatial_blocks": 51,
+  "spatial_block_size_deg": 0.04,
+  "bias_spatial_block_bootstrap_c": {
+    "observed_mean": 6.543143817523592,
+    "ci_95_low": 6.341947043446154,
+    "ci_95_high": 6.732257509963252,
+    "se_bootstrap": 0.09829397368025204
+  },
+  "daily_bias_range_c": [
+    5.236139377056101,
+    7.811739908489609
+  ],
+  "daily_bias_mean_unweighted_c": 6.386111260854792,
+  "daily_bias_std_c": 1.0090011774213805,
+  "date_stratified_drivers": {
+    "emis_diff_31_minus_st": {
+      "spatial_block_bootstrap": {
+        "observed_pearson_r": 0.3687036419386073,
+        "n_blocks": 51,
+        "n_boot": 1000,
+        "ci_95_low": 0.29590484505652365,
+        "ci_95_high": 0.42881350685361785,
+        "crosses_zero": false
+      },
+      "date_stratified_correlations": [
+        {
+          "date": "2025-03-13",
+          "n": 520,
+          "pearson_r": 0.3761855605463164,
+          "within_date_std": 0.0048400963658995185
+        },
+        {
+          "date": "2025-03-29",
+          "n": 517,
+          "pearson_r": 0.558858248660507,
+          "within_date_std": 0.005043895602330888
+        },
+        {
+          "date": "2025-04-06",
+          "n": 72,
+          "pearson_r": 0.32230528584930157,
+          "within_date_std": 0.004837387844214167
+        },
+        {
+          "date": "2025-04-14",
+          "n": 505,
+          "pearson_r": 0.4366526990166479,
+          "within_date_std": 0.004938729797650437
+        },
+        {
+          "date": "2025-04-30",
+          "n": 343,
+          "pearson_r": 0.2758208362191635,
+          "within_date_std": 0.004865200431772284
+        },
+        {
+          "date": "2025-05-08",
+          "n": 244,
+          "pearson_r": 0.44455474162250197,
+          "within_date_std": 0.003986495232558296
+        },
+        {
+          "date": "2025-05-16",
+          "n": 181,
+          "pearson_r": 0.4334384416471922,
+          "within_date_std": 0.00412701746763858
+        }
+      ],
+      "mean_within_date_r": 0.40683083050880436,
+      "min_within_date_r": 0.2758208362191635,
+      "max_within_date_r": 0.558858248660507,
+      "n_dates_with_variance": 7,
+      "sign_consistent_dates": "7/7 positive"
+    },
+    "ST_EMIS": {
+      "spatial_block_bootstrap": {
+        "observed_pearson_r": -0.357569454651087,
+        "n_blocks": 51,
+        "n_boot": 1000,
+        "ci_95_low": -0.4419768776965333,
+        "ci_95_high": -0.26930651222903856,
+        "crosses_zero": false
+      },
+      "date_stratified_correlations": [
+        {
+          "date": "2025-03-13",
+          "n": 520,
+          "pearson_r": -0.5021879217443372,
+          "within_date_std": 0.0039653675640328205
+        },
+        {
+          "date": "2025-03-29",
+          "n": 517,
+          "pearson_r": -0.5303124736194473,
+          "within_date_std": 0.004015348681363593
+        },
+        {
+          "date": "2025-04-06",
+          "n": 72,
+          "pearson_r": -0.34712917273339877,
+          "within_date_std": 0.0045671187708126
+        },
+        {
+          "date": "2025-04-14",
+          "n": 505,
+          "pearson_r": -0.5086158644962595,
+          "within_date_std": 0.004031269315973063
+        },
+        {
+          "date": "2025-04-30",
+          "n": 343,
+          "pearson_r": -0.1945052383269965,
+          "within_date_std": 0.0042279484590381075
+        },
+        {
+          "date": "2025-05-08",
+          "n": 244,
+          "pearson_r": -0.41595655926465236,
+          "within_date_std": 0.0038042406275674225
+        },
+        {
+          "date": "2025-05-16",
+          "n": 181,
+          "pearson_r": -0.4406329208566822,
+          "within_date_std": 0.003871301844781863
+        }
+      ],
+      "mean_within_date_r": -0.41990573586311053,
+      "min_within_date_r": -0.5303124736194473,
+      "max_within_date_r": -0.1945052383269965,
+      "n_dates_with_variance": 7,
+      "sign_consistent_dates": "0/7 positive"
+    },
+    "NDVI": {
+      "spatial_block_bootstrap": {
+        "observed_pearson_r": -0.2993366816193758,
+        "n_blocks": 51,
+        "n_boot": 1000,
+        "ci_95_low": -0.40457956215879215,
+        "ci_95_high": -0.18432514687282459,
+        "crosses_zero": false
+      },
+      "date_stratified_correlations": [
+        {
+          "date": "2025-03-13",
+          "n": 520,
+          "pearson_r": -0.35922682312137816,
+          "within_date_std": 0.07551005244618805
+        },
+        {
+          "date": "2025-03-29",
+          "n": 517,
+          "pearson_r": -0.3892699962801057,
+          "within_date_std": 0.0689635524656421
+        },
+        {
+          "date": "2025-04-06",
+          "n": 72,
+          "pearson_r": -0.19780123320620446,
+          "within_date_std": 0.0743082446873227
+        },
+        {
+          "date": "2025-04-14",
+          "n": 505,
+          "pearson_r": -0.4983114228133149,
+          "within_date_std": 0.07175142596394625
+        },
+        {
+          "date": "2025-04-30",
+          "n": 343,
+          "pearson_r": -0.3913631280782384,
+          "within_date_std": 0.07511883901130421
+        },
+        {
+          "date": "2025-05-08",
+          "n": 244,
+          "pearson_r": -0.4701009807478536,
+          "within_date_std": 0.08692635615476153
+        },
+        {
+          "date": "2025-05-16",
+          "n": 181,
+          "pearson_r": -0.6703255995501789,
+          "within_date_std": 0.0938247826834047
+        }
+      ],
+      "mean_within_date_r": -0.42519988339961057,
+      "min_within_date_r": -0.6703255995501789,
+      "max_within_date_r": -0.19780123320620446,
+      "n_dates_with_variance": 7,
+      "sign_consistent_dates": "0/7 positive"
+    },
+    "view_angle_deg": {
+      "spatial_block_bootstrap": {
+        "observed_pearson_r": -0.039858875459966456,
+        "n_blocks": 51,
+        "n_boot": 1000,
+        "ci_95_low": -0.10259207942636414,
+        "ci_95_high": 0.03612954471634656,
+        "crosses_zero": true
+      },
+      "date_stratified_correlations": [
+        {
+          "date": "2025-03-13",
+          "n": 520,
+          "pearson_r": -0.0004409464907344239,
+          "within_date_std": 0.18297963644728266
+        },
+        {
+          "date": "2025-03-29",
+          "n": 517,
+          "pearson_r": -0.06099736172754953,
+          "within_date_std": 0.7058280340710449
+        },
+        {
+          "date": "2025-04-06",
+          "n": 72,
+          "pearson_r": -0.06069061630645316,
+          "within_date_std": 0.362297917338298
+        },
+        {
+          "date": "2025-04-14",
+          "n": 505,
+          "pearson_r": -0.009964068433271946,
+          "within_date_std": 0.4965858605463376
+        },
+        {
+          "date": "2025-04-30",
+          "n": 343,
+          "pearson_r": 0.10718063244875399,
+          "within_date_std": 0.5773502691896258
+        },
+        {
+          "date": "2025-05-08",
+          "n": 244,
+          "pearson_r": 0.14887201115333681,
+          "within_date_std": 0.9269332711030414
+        },
+        {
+          "date": "2025-05-16",
+          "n": 181,
+          "pearson_r": 0.24019111831955264,
+          "within_date_std": 0.4965813144305981
+        }
+      ],
+      "mean_within_date_r": 0.05202153842337635,
+      "min_within_date_r": -0.06099736172754953,
+      "max_within_date_r": 0.24019111831955264,
+      "n_dates_with_variance": 7,
+      "sign_consistent_dates": "3/7 positive"
+    },
+    "time_diff_min": {
+      "spatial_block_bootstrap": {
+        "observed_pearson_r": 0.02011948629365692,
+        "n_blocks": 51,
+        "n_boot": 1000,
+        "ci_95_low": -0.05318440869785331,
+        "ci_95_high": 0.08155450852430621,
+        "crosses_zero": true
+      },
+      "date_stratified_correlations": [
+        {
+          "date": "2025-03-13",
+          "n": 520,
+          "pearson_r": 0.020090582101695054,
+          "within_date_std": 2.384811879624993
+        },
+        {
+          "date": "2025-04-30",
+          "n": 343,
+          "pearson_r": 0.015658349550346937,
+          "within_date_std": 2.5410546478458786
+        },
+        {
+          "date": "2025-05-16",
+          "n": 181,
+          "pearson_r": -0.09780519921432693,
+          "within_date_std": 2.8202111907126635
+        }
+      ],
+      "mean_within_date_r": -0.020685422520761648,
+      "min_within_date_r": -0.09780519921432693,
+      "max_within_date_r": 0.020090582101695054,
+      "n_dates_with_variance": 3,
+      "sign_consistent_dates": "2/3 positive"
+    },
+    "ls_intra_std_c": {
+      "spatial_block_bootstrap": {
+        "observed_pearson_r": -0.23011393082974957,
+        "n_blocks": 51,
+        "n_boot": 1000,
+        "ci_95_low": -0.2986044922260438,
+        "ci_95_high": -0.1533587630547367,
+        "crosses_zero": false
+      },
+      "date_stratified_correlations": [
+        {
+          "date": "2025-03-13",
+          "n": 520,
+          "pearson_r": -0.22843734255233974,
+          "within_date_std": 0.7165129937722132
+        },
+        {
+          "date": "2025-03-29",
+          "n": 517,
+          "pearson_r": -0.29322612603536874,
+          "within_date_std": 0.7391513945660321
+        },
+        {
+          "date": "2025-04-06",
+          "n": 72,
+          "pearson_r": -0.2734966237165392,
+          "within_date_std": 0.7922016624346867
+        },
+        {
+          "date": "2025-04-14",
+          "n": 505,
+          "pearson_r": -0.2587201541512071,
+          "within_date_std": 0.6504106544344727
+        },
+        {
+          "date": "2025-04-30",
+          "n": 343,
+          "pearson_r": -0.31620938856786956,
+          "within_date_std": 0.6505925005121725
+        },
+        {
+          "date": "2025-05-08",
+          "n": 244,
+          "pearson_r": -0.19452761180344524,
+          "within_date_std": 0.6133953880400329
+        },
+        {
+          "date": "2025-05-16",
+          "n": 181,
+          "pearson_r": -0.23745390140130881,
+          "within_date_std": 0.4568810200243762
+        }
+      ],
+      "mean_within_date_r": -0.25743873546115403,
+      "min_within_date_r": -0.31620938856786956,
+      "max_within_date_r": -0.19452761180344524,
+      "n_dates_with_variance": 7,
+      "sign_consistent_dates": "0/7 positive"
+    }
+  },
+  "daily_summary_for_date_level_context": [
+    {
+      "date": "2025-03-13",
+      "bias": 5.8687,
+      "abs_angle": 60.9654,
+      "time_diff": 7.8848,
+      "emis_diff": 0.0097,
+      "n": 520
+    },
+    {
+      "date": "2025-03-29",
+      "bias": 5.8552,
+      "abs_angle": 33.7718,
+      "time_diff": 62.8951,
+      "emis_diff": 0.0102,
+      "n": 517
+    },
+    {
+      "date": "2025-04-06",
+      "bias": 5.8979,
+      "abs_angle": 16.8472,
+      "time_diff": 39.0951,
+      "emis_diff": 0.0096,
+      "n": 72
+    },
+    {
+      "date": "2025-04-14",
+      "bias": 7.7817,
+      "abs_angle": 53.4376,
+      "time_diff": 14.8117,
+      "emis_diff": 0.0103,
+      "n": 505
+    },
+    {
+      "date": "2025-04-30",
+      "bias": 7.8117,
+      "abs_angle": 48.1429,
+      "time_diff": 70.0612,
+      "emis_diff": 0.0109,
+      "n": 343
+    },
+    {
+      "date": "2025-05-08",
+      "bias": 6.2515,
+      "abs_angle": 6.1148,
+      "time_diff": 50.8951,
+      "emis_diff": 0.0091,
+      "n": 244
+    },
+    {
+      "date": "2025-05-16",
+      "bias": 5.2361,
+      "abs_angle": 40.4309,
+      "time_diff": 30.7059,
+      "emis_diff": 0.0103,
+      "n": 181
+    }
+  ],
+  "interpretation_disclaimer": "Emissivity difference, viewing geometry, and overpass timing are plausible contributors to the observed discrepancy \u2014 NOT established causal explanations. Tested coverage and quality filters did not explain the systematic offset; untested algorithmic or atmospheric factors remain possible."
+}
