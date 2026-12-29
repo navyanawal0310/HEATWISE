@@ -34,19 +34,21 @@ async function request<T>(
   path: string,
   options: RequestInit & { timeoutMs?: number } = {}
 ): Promise<T> {
-  const { timeoutMs = 20000, signal, ...rest } = options;
+  const { timeoutMs = 90000, signal, headers: rawHeaders, ...rest } = options;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   const onAbort = () => controller.abort();
   signal?.addEventListener("abort", onAbort);
 
+  const headers = new Headers(rawHeaders);
+  if (rest.body != null && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
   try {
     const res = await fetch(`${API_BASE_URL}${path}`, {
       ...rest,
-      headers: {
-        "Content-Type": "application/json",
-        ...(rest.headers || {}),
-      },
+      ...(headers.keys().next().done ? {} : { headers }),
       signal: controller.signal,
     });
     if (!res.ok) {
@@ -107,13 +109,13 @@ export const apiClient = {
   geojson: (simplifyTolerance = 0.00035, signal?: AbortSignal) =>
     request<WardGeoJSON>(`/api/v1/geojson?simplify_tolerance=${simplifyTolerance}`, {
       signal,
-      timeoutMs: 30000,
+      timeoutMs: 90000,
     }),
   optimize: (payload: OptimizeRequest, signal?: AbortSignal) =>
     request<OptimizeResponse>("/api/v1/optimize", {
       method: "POST",
       body: JSON.stringify(payload),
       signal,
-      timeoutMs: 45000,
+      timeoutMs: 120000,
     }),
 };

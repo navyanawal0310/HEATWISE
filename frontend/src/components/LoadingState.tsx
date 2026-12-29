@@ -22,14 +22,14 @@ export function SkeletonBlock({ className = "h-24 w-full" }: { className?: strin
 
 export function ApiErrorPanel({
   title = "Backend data unavailable",
-  error,
+  error: _error,
   onRetry,
 }: {
   title?: string;
   error: unknown;
   onRetry?: () => void;
 }) {
-  const msg = error instanceof Error ? error.message : "Could not reach HEATWISE FastAPI service.";
+  void _error;
   return (
     <div className="hairline-card p-6 flex flex-col items-start gap-3 max-w-xl">
       <div className="flex items-center gap-2 text-[#FCA5A5]">
@@ -37,8 +37,7 @@ export function ApiErrorPanel({
         <span className="font-display text-sm tracking-wide uppercase">{title}</span>
       </div>
       <p className="text-xs text-[#94A3B8] leading-relaxed">
-        {msg}. HEATWISE never substitutes fabricated mock data when the FastAPI backend is offline.
-        Verify that <code className="font-mono text-[#54D6F5]">uvicorn api.main:app --port 8000</code> is running.
+        The data server is temporarily unavailable. Please retry.
       </p>
       {onRetry && (
         <button
